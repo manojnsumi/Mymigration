@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Migration Sahay / પ્રવાસી સહાય — Worker Support & Admin CRUD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       ATTRACTIVE HIGH-CONTRAST THEME TOKENS
+       ===================================================================== */
+    :root {
+      --page-bg: #dbeafe;
+      --app-bg: #f1f5f9;
+      --header-bg: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      --header-sub-bg: rgba(15, 23, 42, 0.22);
+      --header-text: #ffffff;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --surface-alt: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --accent-blue: #1d4ed8;
+      --accent-blue-soft: #dbeafe;
+      --accent-orange: #ea580c;
+      --accent-orange-soft: #ffedd5;
+      --accent-green: #059669;
+      --accent-green-soft: #d1fae5;
+      --accent-purple: #7c3aed;
+      --accent-purple-soft: #ede9fe;
+      --accent-red: #dc2626;
+      --accent-red-soft: #fee2e2;
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fef3c7;
+      --nav-bg: #ffffff;
+      --nav-border: #cbd5e1;
+      --nav-inactive: #475569;
+      --nav-active: #1e3a8a;
+      --input-bg: #ffffff;
+      --input-border: #94a3b8;
+    }
+
+    body.dark {
+      --page-bg: #050a14;
+      --app-bg: #0b1120;          /* Modern Midnight Navy */
+      --header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      --header-sub-bg: rgba(11, 17, 32, 0.55);
+      --header-text: #f8fafc;
+      --card-bg: #162032;         /* Elevated Slate Card */
+      --card-border: #2d3f5e;     /* Crisp subtle glowing border */
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --surface-alt: #0f172a;
+      --text-primary: #f8fafc;    /* Bright crisp white */
+      --text-secondary: #e2e8f0;  /* Very readable slate */
+      --text-muted: #cbd5e1;      /* High-contrast muted */
+      --accent-blue: #60a5fa;
+      --accent-blue-soft: rgba(59, 130, 246, 0.22);
+      --accent-orange: #fb923c;
+      --accent-orange-soft: rgba(249, 115, 22, 0.22);
+      --accent-green: #34d399;
+      --accent-green-soft: rgba(16, 185, 129, 0.22);
+      --accent-purple: #a78bfa;
+      --accent-purple-soft: rgba(139, 92, 246, 0.22);
+      --accent-red: #f87171;
+      --accent-red-soft: rgba(239, 68, 68, 0.22);
+      --accent-amber: #fbbf24;
+      --accent-amber-soft: rgba(245, 158, 11, 0.22);
+      --nav-bg: #111a2e;
+      --nav-border: #2d3f5e;
+      --nav-inactive: #94a3b8;
+      --nav-active: #60a5fa;
+      --input-bg: #0f172a;
+      --input-border: #3b4f73;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--page-bg);
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      transition: background-color 0.25s ease;
+    }
+
+    body.lang-gu {
+      font-family: 'Noto Sans Gujarati', 'Inter', sans-serif;
+    }
+
+    .shell-wrapper {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      height: calc(100dvh - 28px);
+      max-height: 900px;
+      background: var(--app-bg);
+      color: var(--text-primary);
+      border-radius: 36px;
+      border: 8px solid #1e293b;
+      box-shadow: 0 28px 65px rgba(2, 6, 23, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (max-width: 480px) {
+      .shell-wrapper { padding: 0; align-items: stretch; }
+      .phone-frame {
+        max-width: 100vw;
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    .app-header {
+      flex-shrink: 0;
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 12px 14px;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    }
+
+    .app-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 28px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .app-nav {
+      flex-shrink: 0;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--nav-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px 4px;
+      z-index: 20;
+    }
+
+    /* Elevated Card */
+    .t-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 18px;
+      padding: 13px 14px;
+      color: var(--text-primary);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .t-surface-alt {
+      background: var(--surface-alt);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text-secondary);
+    }
+
+    .t-primary { color: var(--text-primary); }
+    .t-secondary { color: var(--text-secondary); }
+    .t-muted { color: var(--text-muted); }
+
+    .t-input {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border: 1.5px solid var(--input-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .t-input:focus { border-color: #3b82f6; }
+    .t-input::placeholder { color: var(--text-muted); }
+
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      border: none;
+      background: transparent;
+      color: var(--nav-inactive);
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 12px;
+      min-height: 52px;
+      text-align: center;
+      line-height: 1.15;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      color: var(--nav-active);
+      background: var(--accent-blue-soft);
+    }
+
+    .accordion-content {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--card-border);
+    }
+    .accordion-item.open .accordion-content { display: block; }
+    .accordion-item .chev { transition: transform 0.2s ease; }
+    .accordion-item.open .chev { transform: rotate(180deg); }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* High-contrast Confirmation Modal (replaces browser confirm()) */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .confirm-backdrop.hidden {
+      display: none;
+    }
+    .confirm-modal {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+    }
+    body.dark .confirm-modal {
+      background: #162032;
+      color: #f8fafc;
+      border-color: #3b4f73;
+    }
+
+    /* Explicit high-contrast safeguards for buttons, tabs & FontAwesome icons */
+    .admin-tab-inactive {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    body.dark .admin-tab-inactive {
+      background: #162032;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .action-btn-edit {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+    }
+    body.dark .action-btn-edit {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+    }
+    .action-btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    body.dark .action-btn-del {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+    .icon-badge i {
+      color: inherit !important;
+      opacity: 1 !important;
+    }
+    .icon-badge svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    .app-header button,
+    .app-header svg {
+      opacity: 1 !important;
+    }
+
+    /* Non-overlapping Admin Tabs container */
+    .admin-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+      z-index: 10;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    /* Shelter Home Mini-Map Thumbnail */
+    .shelter-map-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid var(--card-border);
+      background: #e0f2fe;
+      display: block;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .shelter-map-thumb:hover {
+      transform: scale(1.04);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    body.dark .shelter-map-thumb {
+      background: #0f172a;
+      border-color: #3b82f6;
+    }
+
+    /* Hide scrollbar cleanly */
+    .no-scroll::-webkit-scrollbar { display: none; }
+    .no-scroll { scrollbar-width: none; }
+  </style>
+</head>
+<body class="lang-hi">
+
+  <div class="shell-wrapper">
+    <div class="phone-frame" id="appRoot">
+
+      <!-- =================================================================
+           TOP HEADER (Fixed, Icon-Rich, Accessible)
+           ================================================================= -->
+      <header class="app-header" id="appHeader"></header>
+
+      <!-- =================================================================
+           MAIN SCROLLABLE CONTENT AREA
+           ================================================================= -->
+      <main class="app-main" id="mainContent"></main>
+
+      <!-- =================================================================
+           FIXED BOTTOM NAVIGATION (User Mode Only)
+           ================================================================= -->
+      <nav class="app-nav" id="bottomNav"></nav>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast-box"></div>
+
+  <!-- Bilingual Delete / Reset Confirmation Modal -->
+  <div id="confirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-modal space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style="background: #fee2e2; color: #dc2626;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 id="confirmTitle" class="text-[16px] font-extrabold leading-snug">Are you sure?</h3>
+          <p id="confirmMsg" class="text-[13px] mt-1 leading-relaxed" style="opacity: 0.9;"></p>
+          <div id="confirmItemName" class="mt-2 px-3 py-2 rounded-xl text-[12.5px] font-bold break-words" style="background: rgba(239, 68, 68, 0.12); color: #dc2626;"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeDeleteModal()" class="py-2.5 px-3 rounded-xl text-[13px] font-extrabold cursor-pointer border" style="background: #f1f5f9; color: #0f172a; border-color: #cbd5e1;" id="confirmCancelBtn">
+          Cancel / रद्द करें
+        </button>
+        <button type="button" onclick="confirmPendingDelete()" class="py-2.5 px-3 rounded-xl text-[13px] font-extrabold text-white cursor-pointer shadow-sm" style="background: #dc2626; border: 1px solid #b91c1c;" id="confirmYesBtn">
+          Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       INLINE SVG ICON LIBRARY (100% Reliable, Zero External Font Dependency)
+       ===================================================================== */
+    const ICONS = {
+      arrowLeft: (sz = 18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+      lock: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      logout: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+      edit: (sz = 15) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+      trash: (sz = 15) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,
+      phone: (sz = 18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      mapPin: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      map: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+      search: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      chevronDown: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      checkCircle: (sz = 14) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      fileText: (sz = 14) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+      headset: (sz = 18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      shield: (sz = 28) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      login: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`,
+      sun: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+      moon: (sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      miniMapThumb: (label = 'MAP') => `
+        <svg viewBox="0 0 64 64" width="62" height="62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="64" height="64" fill="${isDark ? '#1e293b' : '#dbeafe'}"/>
+          <path d="M0 18h64M0 44h64M20 0v64M46 0v64" stroke="${isDark ? '#334155' : '#bfdbfe'}" stroke-width="4"/>
+          <path d="M0 58L64 8" stroke="${isDark ? '#475569' : '#93c5fd'}" stroke-width="3"/>
+          <circle cx="32" cy="28" r="10" fill="#dc2626" opacity="0.2"/>
+          <path d="M32 10c-6.6 0-12 5.4-12 12 0 9 12 20 12 20s12-11 12-20c0-6.6-5.4-12-12-12z" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="32" cy="22" r="4" fill="#ffffff"/>
+          <rect x="14" y="45" width="36" height="14" rx="5" fill="#1d4ed8"/>
+          <text x="32" y="55" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">${label}</text>
+        </svg>
+      `
+    };
+
+    /* =====================================================================
+       DEFAULT COMPLETE BILINGUAL DATASET (Hindi + Gujarati)
+       Stored in localStorage so Admin CRUD persists and updates immediately.
+       ===================================================================== */
+    const STORAGE_KEY = 'migration_sahay_db_v1';
+    const ADMIN_ID = 'admin';
+    const ADMIN_PASS = 'Admin@2026';
+
+    const DEFAULT_DB = {
+      cities: [
+        { id: 'surat', hi: 'सूरत', gu: 'સુરત' },
+        { id: 'vadodara', hi: 'वडोदरा', gu: 'વડોદરા' },
+        { id: 'ahmedabad', hi: 'अहमदाबाद', gu: 'અમદાવાદ' }
+      ],
+      schemes: [
+        // MALE (14)
+        { id: 'm1', cat: 'male', icon: '🛡️', hi: { n: 'दुर्घटना मृत्यु सहायता', b: 'काम के दौरान दुर्घटना में मृत्यु होने पर श्रमिक के कानूनी वारिस को', d: 'ई-निर्माण कार्ड, FIR, पोस्टमार्टम रिपोर्ट, मृत्यु प्रमाण पत्र, वारिस का आधार कार्ड, बैंक पासबुक' }, gu: { n: 'અકસ્માત મૃત્યુ સહાય', b: 'કામ દરમિયાન અકસ્માતમાં મૃત્યુ થાય તો વારસદારને', d: 'ઈ-નિર્માણ કાર્ડ, FIR, પોસ્ટમોર્ટમ રિપોર્ટ, મૃત્યુ પ્રમાણપત્ર, વારસદારનું આધાર કાર્ડ, બેંક પાસબુક' } },
+        { id: 'm2', cat: 'male', icon: '🙏', hi: { n: 'अंत्येष्टि सहायता', b: 'श्रमिक की मृत्यु के बाद उसके परिवार को', d: 'ई-निर्माण कार्ड, मृत्यु प्रमाण पत्र, वारिस का आधार कार्ड, शपथ पत्र, राशन कार्ड, बैंक पासबुक' }, gu: { n: 'અંત્યેષ્ટિ સહાય', b: 'શ્રમિકના મૃત્યુ બાદ પરિવારને', d: 'ઈ-નિર્માણ કાર્ડ, મૃત્યુ પ્રમાણપત્ર, વારસદારનું આધાર કાર્ડ, સોગંદનામું, રેશનકાર્ડ, બેંક પાસબુક' } },
+        { id: 'm3', cat: 'male', icon: '🏥', hi: { n: 'चिकित्सा सहायता', b: 'बीमार या घायल श्रमिक को', d: 'ई-निर्माण कार्ड, आधार कार्ड, अस्पताल की रिपोर्ट, इलाज के बिल, डिस्चार्ज सर्टिफिकेट, बैंक पासबुक' }, gu: { n: 'તબીબી સહાય', b: 'બીમાર કે ઈજાગ્રસ્ત શ્રમિકને', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, હોસ્પિટલ રિપોર્ટ, સારવારનાં બિલ, ડિસ્ચાર્જ સર્ટિફિકેટ, બેંક પાસબુક' } },
+        { id: 'm4', cat: 'male', icon: '🩺', hi: { n: 'व्यावसायिक रोग सहायता', b: 'काम के कारण गंभीर बीमारी या चोट होने पर', d: 'ई-निर्माण कार्ड, मेडिकल सर्टिफिकेट, अस्पताल की रिपोर्ट, दिव्यांगता प्रमाण पत्र (यदि लागू हो), बैंक विवरण' }, gu: { n: 'વ્યવસાયજન્ય રોગ સહાય', b: 'કામને કારણે ગંભીર બીમારી કે ઈજા થાય ત્યારે', d: 'ઈ-નિર્માણ કાર્ડ, મેડિકલ સર્ટિફિકેટ, હોસ્પિટલ રિપોર્ટ, દિવ્યાંગતા પ્રમાણપત્ર (લાગુ પડે તો), બેંક વિગતો' } },
+        { id: 'm5', cat: 'male', icon: '🏦', hi: { n: 'प्रधानमंत्री जीवन ज्योति बीमा योजना', b: 'पात्र एवं योजना में पंजीकृत श्रमिक को', d: 'आधार कार्ड, बैंक पासबुक, ई-निर्माण कार्ड, बीमा में पंजीकरण का प्रमाण' }, gu: { n: 'પ્રધાનમંત્રી જીવન જ્યોતિ વીમા યોજના', b: 'પાત્ર અને યોજનામાં જોડાયેલા શ્રમિકને', d: 'આધાર કાર્ડ, બેંક પાસબુક, ઈ-નિર્માણ કાર્ડ, વીમા જોડાણનો પુરાવો' } },
+        { id: 'm6', cat: 'male', icon: '🛠️', hi: { n: 'कुशल श्रमिक सहायता', b: 'कौशल प्रशिक्षण प्राप्त करने के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, प्रशिक्षण में प्रवेश का प्रमाण, फीस की रसीद, बैंक पासबुक' }, gu: { n: 'કુશળ શ્રમિક સહાય', b: 'કૌશલ્ય તાલીમ લેવા માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, તાલીમ પ્રવેશ પુરાવો, ફી પહોંચ, બેંક પાસબુક' } },
+        { id: 'm7', cat: 'male', icon: '🏠', hi: { n: 'नानाजी देशमुख आवास योजना', b: 'पात्र श्रमिक को आवास उपलब्ध कराने के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, राशन कार्ड, आवास आवंटन पत्र, बैंक विवरण' }, gu: { n: 'નાનાજી દેશમુખ આવાસ યોજના', b: 'પાત્ર શ્રમિકના ઘર માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, રેશનકાર્ડ, આવાસ ફાળવણી પત્ર, બેંક વિગતો' } },
+        { id: 'm8', cat: 'male', icon: '🏘️', hi: { n: 'आवास सब्सिडी', b: 'पात्र श्रमिक को मकान के लिए; आवेदन की स्थिति जाँचना आवश्यक', d: 'ई-निर्माण कार्ड, मकान के दस्तावेज, बैंक लोन का विवरण, आधार कार्ड' }, gu: { n: 'હાઉસિંગ સબસિડી', b: 'પાત્ર શ્રમિકના મકાન માટે, હાલ અરજીની સ્થિતિ તપાસવી', d: 'ઈ-નિર્માણ કાર્ડ, મકાનના દસ્તાવેજ, બેંક લોનની વિગતો, આધાર કાર્ડ' } },
+        { id: 'm9', cat: 'male', icon: '🍱', hi: { n: 'श्रमिक अन्नपूर्णा योजना', b: 'कम कीमत पर भोजन उपलब्ध कराने के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड' }, gu: { n: 'શ્રમિક અન્નપૂર્ણા યોજના', b: 'સસ્તા ભોજન માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ' } },
+        { id: 'm10', cat: 'male', icon: '🛌', hi: { n: 'श्रमिक बसेरा योजना', b: 'कम दर पर रहने की सुविधा के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, पहचान पत्र' }, gu: { n: 'શ્રમિક બસેરા યોજના', b: 'ઓછા દરે રહેઠાણ માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, ઓળખનો પુરાવો' } },
+        { id: 'm11', cat: 'male', icon: '🚌', hi: { n: 'श्रमिक बस परिवहन योजना', b: 'बस पास की सुविधा के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, फोटो, निवास प्रमाण पत्र' }, gu: { n: 'શ્રમિક બસ પરિવહન યોજના', b: 'બસ પાસની સુવિધા માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, ફોટો, રહેઠાણનો પુરાવો' } },
+        { id: 'm12', cat: 'male', icon: '🛵', hi: { n: 'गो-ग्रीन योजना', b: 'पात्रता के अनुसार वाहन खरीदने के लिए सहायता', d: 'ई-निर्माण कार्ड, आधार कार्ड, बैंक पासबुक, वाहन का बिल, वाहन पंजीकरण प्रमाण पत्र' }, gu: { n: 'ગો-ગ્રીન યોજના', b: 'પાત્રતા મુજબ વાહન ખરીદી સહાય', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, બેંક પાસબુક, વાહનનું બિલ, વાહન રજિસ્ટ્રેશન' } },
+        { id: 'm13', cat: 'male', icon: '👶', hi: { n: 'प्रसूति सहायता', b: 'पुरुष श्रमिक की पत्नी की पहली दो प्रसूति के लिए', d: 'पति का ई-निर्माण कार्ड, पत्नी का आधार कार्ड, विवाह का प्रमाण, बच्चे का जन्म प्रमाण पत्र, अस्पताल का प्रमाण पत्र, बैंक विवरण' }, gu: { n: 'પ્રસૂતિ સહાય', b: 'પુરુષ શ્રમિકની પત્નીની પ્રથમ બે પ્રસૂતિ માટે', d: 'પતિનું ઈ-નિર્માણ કાર્ડ, પત્નીનું આધાર કાર્ડ, લગ્નનો પુરાવો, બાળકનો જન્મ દાખલો, હોસ્પિટલનું પ્રમાણપત્ર, બેંક વિગતો' } },
+        { id: 'm14', cat: 'male', icon: '🚆', hi: { n: 'होम टाउन योजना', b: 'श्रमिक और पात्र परिवार के सदस्यों को अपने गाँव आने-जाने के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, परिवार के सदस्यों के आधार कार्ड, गाँव का निवास प्रमाण, यात्रा टिकट' }, gu: { n: 'હોમ ટાઉન યોજના', b: 'શ્રમિક અને પાત્ર પરિવારજનોના વતન આવવા-જવા માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, પરિવારના સભ્યોના આધાર કાર્ડ, વતનનો પુરાવો, મુસાફરીની ટિકિટ' } },
+
+        // FEMALE (15)
+        { id: 'f1', cat: 'female', icon: '🤰', hi: { n: 'मातृत्व सहायता योजना', b: 'पंजीकृत महिला श्रमिक को', d: 'ई-निर्माण कार्ड, आधार कार्ड, अस्पताल का प्रमाण पत्र, गर्भावस्था संबंधी डॉक्टर का प्रमाण पत्र, बैंक पासबुक' }, gu: { n: 'માતૃત્વ સહાય યોજના', b: 'નોંધાયેલ મહિલા શ્રમિકને', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, હોસ્પિટલનું પ્રમાણપત્ર, ગર્ભાવસ્થાનો ડૉક્ટરનો દાખલો, બેંક પાસબુક' } },
+        { id: 'f2', cat: 'female', icon: '👶', hi: { n: 'प्रसूति सहायता योजना', b: 'पंजीकृत पुरुष श्रमिक की पत्नी को भी', d: 'पति का ई-निर्माण कार्ड, पत्नी का आधार कार्ड, विवाह का प्रमाण, बच्चे का जन्म प्रमाण पत्र, अस्पताल का प्रमाण पत्र, बैंक विवरण' }, gu: { n: 'પ્રસૂતિ સહાય યોજના', b: 'નોંધાયેલ પુરુષ શ્રમિકની પત્નીને પણ', d: 'પતિનું ઈ-નિર્માણ કાર્ડ, પત્નીનું આધાર કાર્ડ, લગ્નનો પુરાવો, બાળકનો જન્મ દાખલો, હોસ્પિટલનું પ્રમાણપત્ર, બેંક વિગતો' } },
+        { id: 'f3', cat: 'female', icon: '🎀', hi: { n: 'बेटी प्रोत्साहन / भाग्यलक्ष्मी बॉन्ड', b: 'पात्र श्रमिक की पहली बेटी के लिए', d: 'ई-निर्माण कार्ड, बेटी का जन्म प्रमाण पत्र, माता-पिता के आधार कार्ड, बैंक पासबुक, फोटो' }, gu: { n: 'બેટી પ્રોત્સાહન / ભાગ્યલક્ષ્મી બોન્ડ', b: 'પાત્ર શ્રમિકની પ્રથમ દીકરી માટે', d: 'ઈ-નિર્માણ કાર્ડ, દીકરીનો જન્મ દાખલો, માતા-પિતાના આધાર કાર્ડ, બેંક પાસબુક, ફોટો' } },
+        { id: 'f4', cat: 'female', icon: '🏥', hi: { n: 'चिकित्सा सहायता', b: 'बीमार या घायल महिला श्रमिक को', d: 'ई-निर्माण कार्ड, आधार कार्ड, अस्पताल की रिपोर्ट, इलाज के बिल, बैंक पासबुक' }, gu: { n: 'તબીબી સહાય', b: 'બીમાર કે ઈજાગ્રસ્ત મહિલા શ્રમિકને', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, હોસ્પિટલ રિપોર્ટ, સારવારનાં બિલ, બેંક પાસબુક' } },
+        { id: 'f5', cat: 'female', icon: '🩺', hi: { n: 'व्यावसायिक रोग सहायता', b: 'काम के कारण बीमारी या गंभीर चोट होने पर', d: 'ई-निर्माण कार्ड, डॉक्टर का प्रमाण पत्र, मेडिकल रिपोर्ट, दिव्यांगता प्रमाण पत्र (यदि लागू हो)' }, gu: { n: 'વ્યવસાયજન્ય રોગ સહાય', b: 'કામને કારણે બીમારી કે ગંભીર ઈજા થાય ત્યારે', d: 'ઈ-નિર્માણ કાર્ડ, ડૉક્ટરનું પ્રમાણપત્ર, મેડિકલ રિપોર્ટ, દિવ્યાંગતા પ્રમાણપત્ર (લાગુ પડે તો)' } },
+        { id: 'f6', cat: 'female', icon: '❤️', hi: { n: 'स्वास्थ्य जाँच', b: 'महिला श्रमिक को', d: 'ई-निर्माण कार्ड, आधार कार्ड' }, gu: { n: 'આરોગ્ય તપાસ', b: 'મહિલા શ્રમિકને', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ' } },
+        { id: 'f7', cat: 'female', icon: '🚑', hi: { n: 'धन्वंतरि स्वास्थ्य रथ', b: 'स्वास्थ्य जाँच और उपचार के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड' }, gu: { n: 'ધન્વંતરી આરોગ્ય રથ', b: 'આરોગ્ય તપાસ અને સારવાર માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ' } },
+        { id: 'f8', cat: 'female', icon: '🛡️', hi: { n: 'दुर्घटना मृत्यु सहायता', b: 'दुर्घटना में मृत्यु होने पर परिवार को', d: 'ई-निर्माण कार्ड, FIR, पोस्टमार्टम रिपोर्ट, मृत्यु प्रमाण पत्र, वारिस के दस्तावेज' }, gu: { n: 'અકસ્માત મૃત્યુ સહાય', b: 'અકસ્માતમાં મૃત્યુ થાય તો પરિવારને', d: 'ઈ-નિર્માણ કાર્ડ, FIR, પોસ્ટમોર્ટમ રિપોર્ટ, મૃત્યુ પ્રમાણપત્ર, વારસદારના દસ્તાવેજો' } },
+        { id: 'f9', cat: 'female', icon: '🙏', hi: { n: 'अंत्येष्टि सहायता', b: 'मृत्यु के बाद परिवार को', d: 'ई-निर्माण कार्ड, मृत्यु प्रमाण पत्र, वारिस का आधार कार्ड, राशन कार्ड, बैंक पासबुक' }, gu: { n: 'અંત્યેષ્ટિ સહાય', b: 'મૃત્યુ બાદ પરિવારને', d: 'ઈ-નિર્માણ કાર્ડ, મૃત્યુ પ્રમાણપત્ર, વારસદારનું આધાર કાર્ડ, રેશનકાર્ડ, બેંક પાસબુક' } },
+        { id: 'f10', cat: 'female', icon: '📚', hi: { n: 'शिक्षा सहायता', b: 'महिला श्रमिक के बच्चों के लिए', d: 'माता का ई-निर्माण कार्ड, बच्चे का आधार कार्ड, मार्कशीट, बोनाफाइड प्रमाण पत्र, फीस की रसीद, बैंक विवरण' }, gu: { n: 'શિક્ષણ સહાય', b: 'મહિલા શ્રમિકનાં બાળકો માટે', d: 'માતાનું ઈ-નિર્માણ કાર્ડ, બાળકનું આધાર કાર્ડ, માર્કશીટ, બોનાફાઇડ, ફી પહોંચ, બેંક વિગતો' } },
+        { id: 'f11', cat: 'female', icon: '🧵', hi: { n: 'कुशल श्रमिक सहायता', b: 'कौशल प्रशिक्षण प्राप्त करने के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, प्रशिक्षण का प्रमाण, फीस की रसीद' }, gu: { n: 'કુશળ શ્રમિક સહાય', b: 'કૌશલ્ય તાલીમ માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, તાલીમનો પુરાવો, ફી પહોંચ' } },
+        { id: 'f12', cat: 'female', icon: '🏠', hi: { n: 'आवास सहायता', b: 'पात्र महिला श्रमिक के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, मकान के दस्तावेज, बैंक विवरण' }, gu: { n: 'રહેઠાણ સહાય', b: 'પાત્ર મહિલા શ્રમિક માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, મકાનના દસ્તાવેજ, બેંક વિગતો' } },
+        { id: 'f13', cat: 'female', icon: '🍱', hi: { n: 'श्रमिक अन्नपूर्णा योजना', b: 'कम कीमत पर भोजन उपलब्ध कराने के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड' }, gu: { n: 'શ્રમિક અન્નપૂર્ણા', b: 'સસ્તા ભોજન માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ' } },
+        { id: 'f14', cat: 'female', icon: '🛌', hi: { n: 'श्रमिक बसेरा योजना', b: 'रहने की सुविधा के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड' }, gu: { n: 'શ્રમિક બસેરા', b: 'રહેઠાણ માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ' } },
+        { id: 'f15', cat: 'female', icon: '🚌', hi: { n: 'बस परिवहन योजना', b: 'बस पास की सुविधा के लिए', d: 'ई-निर्माण कार्ड, आधार कार्ड, फोटो' }, gu: { n: 'બસ પરિવહન યોજના', b: 'બસ પાસ માટે', d: 'ઈ-નિર્માણ કાર્ડ, આધાર કાર્ડ, ફોટો' } },
+
+        // KIDS (7)
+        { id: 'k1', cat: 'kids', icon: '🎒', hi: { n: 'शिक्षा सहायता', b: 'बेटे और बेटियों दोनों के लिए', d: 'माता या पिता का ई-निर्माण कार्ड, बच्चे का आधार कार्ड, मार्कशीट, बोनाफाइड प्रमाण पत्र, फीस की रसीद, बैंक पासबुक' }, gu: { n: 'શિક્ષણ સહાય', b: 'દીકરા અને દીકરી બંને માટે', d: 'માતા અથવા પિતાનું ઈ-નિર્માણ કાર્ડ, બાળકનું આધાર કાર્ડ, માર્કશીટ, બોનાફાઇડ, ફી પહોંચ, બેંક પાસબુક' } },
+        { id: 'k2', cat: 'kids', icon: '🎓', hi: { n: 'उच्चतर शिक्षा सहायता', b: 'मेडिकल, इंजीनियरिंग, फार्मेसी आदि की पढ़ाई के लिए', d: 'ई-निर्माण कार्ड, बच्चे का आधार कार्ड, कॉलेज में प्रवेश का प्रमाण, फीस की रसीद, मार्कशीट, बैंक विवरण' }, gu: { n: 'ઉચ્ચતર શિક્ષણ સહાય', b: 'મેડિકલ, એન્જિનિયરિંગ, ફાર્મસી વગેરે માટે', d: 'ઈ-નિર્માણ કાર્ડ, બાળકનું આધાર કાર્ડ, કોલેજ પ્રવેશ પુરાવો, ફી પહોંચ, માર્કશીટ, બેંક વિગતો' } },
+        { id: 'k3', cat: 'kids', icon: '📝', hi: { n: 'विशेष कोचिंग सहायता', b: 'प्रतियोगी परीक्षाओं और विशेष अध्ययन के लिए', d: 'ई-निर्माण कार्ड, बच्चे का आधार कार्ड, कोचिंग में प्रवेश पत्र, फीस की रसीद, बैंक पासबुक' }, gu: { n: 'વિશિષ્ટ કોચિંગ સહાય', b: 'સ્પર્ધાત્મક પરીક્ષા અને વિશેષ અભ્યાસ માટે', d: 'ઈ-નિર્માણ કાર્ડ, બાળકનું આધાર કાર્ડ, કોચિંગ પ્રવેશ પત્ર, ફી પહોંચ, બેંક પાસબુક' } },
+        { id: 'k4', cat: 'kids', icon: '🔬', hi: { n: 'Ph.D. शिक्षा सहायता', b: 'उच्च शिक्षा प्राप्त करने वाले बच्चों के लिए', d: 'ई-निर्माण कार्ड, बच्चे का आधार कार्ड, विश्वविद्यालय में प्रवेश का प्रमाण, रजिस्ट्रेशन सर्टिफिकेट, बैंक विवरण' }, gu: { n: 'Ph.D. શિક્ષણ સહાય', b: 'ઉચ્ચ અભ્યાસ કરતા બાળકો માટે', d: 'ઈ-નિર્માણ કાર્ડ, બાળકનું આધાર કાર્ડ, યુનિવર્સિટી પ્રવેશ પુરાવો, રજિસ્ટ્રેશન સર્ટિફિકેટ, બેંક વિગતો' } },
+        { id: 'k5', cat: 'kids', icon: '🏆', hi: { n: 'खेलकूद प्रोत्साहन', b: 'खेलकूद में भाग लेने वाले बच्चों के लिए', d: 'ई-निर्माण कार्ड, बच्चे का आधार कार्ड, खेलकूद का प्रमाण पत्र, प्रतियोगिता प्रमाण, बैंक विवरण' }, gu: { n: 'રમતગમત પ્રોત્સાહન', b: 'રમતગમતમાં ભાગ લેતા બાળકો માટે', d: 'ઈ-નિર્માણ કાર્ડ, બાળકનું આધાર કાર્ડ, રમતગમતનું પ્રમાણપત્ર, સ્પર્ધામાં ભાગ લીધાનો પુરાવો, બેંક વિગતો' } },
+        { id: 'k6', cat: 'kids', icon: '🏢', hi: { n: 'प्रवासी श्रमिकों के बच्चों के लिए छात्रावास', b: 'प्रवासी श्रमिकों के बच्चों के लिए', d: 'माता-पिता का ई-निर्माण कार्ड, बच्चे का जन्म प्रमाण पत्र, आधार कार्ड, स्कूल का बोनाफाइड, मार्कशीट, फोटो' }, gu: { n: 'સ્થળાંતરિત શ્રમિક બાળકો માટે હોસ્ટેલ', b: 'સ્થળાંતરિત શ્રમિકોનાં બાળકો માટે', d: 'માતા-પિતાનું ઈ-નિર્માણ કાર્ડ, બાળકનો જન્મ દાખલો, આધાર કાર્ડ, શાળાનું બોનાફાઇડ, માર્કશીટ, ફોટો' } },
+        { id: 'k7', cat: 'kids', icon: '🎀', hi: { n: 'भाग्यलक्ष्मी बॉन्ड', b: 'पहली बेटी के लिए', d: 'ई-निर्माण कार्ड, बेटी का जन्म प्रमाण पत्र, आधार कार्ड, फोटो, बैंक विवरण, बोनाफाइड प्रमाण पत्र' }, gu: { n: 'ભાગ્યલક્ષ્મી બોન્ડ', b: 'પ્રથમ દીકરી માટે', d: 'ઈ-નિર્માણ કાર્ડ, દીકરીનો જન્મ દાખલો, આધાર કાર્ડ, ફોટો, બેંક વિગતો, બોનાફાઇડ' } },
+
+        // PWD (12)
+        { id: 'p1', cat: 'pwd', icon: '🤝', hi: { n: 'संत सूरदास योजना', b: 'पात्र दिव्यांग व्यक्ति को मासिक आर्थिक सहायता', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, आयु प्रमाण, फोटो, निवास प्रमाण पत्र, बैंक पासबुक' }, gu: { n: 'સંત સુરદાસ યોજના', b: 'પાત્ર દિવ્યાંગ વ્યક્તિને માસિક આર્થિક સહાય', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, ઉંમરનો પુરાવો, ફોટો, રહેઠાણનો પુરાવો, બેંક પાસબુક' } },
+        { id: 'p2', cat: 'pwd', icon: '💰', hi: { n: 'दिव्यांग पेंशन योजना', b: 'पात्रता के अनुसार मासिक पेंशन', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, आय प्रमाण पत्र, बैंक पासबुक, फोटो' }, gu: { n: 'દિવ્યાંગ પેન્શન યોજના', b: 'પાત્રતા મુજબ માસિક પેન્શન', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, આવકનો દાખલો, બેંક પાસબुक, ફોટો' } },
+        { id: 'p3', cat: 'pwd', icon: '♿', hi: { n: 'दिव्यांग सहायता उपकरण योजना', b: 'व्हीलचेयर, ट्राइसाइकिल, श्रवण यंत्र आदि', d: 'आधार कार्ड, UDID कार्ड, दिव्यांगता प्रमाण पत्र, डॉक्टर की सिफारिश, फोटो' }, gu: { n: 'દિવ્યાંગ સાધન સહાય યોજના', b: 'વ્હીલચેર, ટ્રાઇસિકલ, શ્રવણયંત્ર વગેરે', d: 'આધાર કાર્ડ, UDID કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, ડૉક્ટરની ભલામણ, ફોટો' } },
+        { id: 'p4', cat: 'pwd', icon: '📚', hi: { n: 'दिव्यांग विद्यार्थियों की छात्रवृत्ति', b: 'पढ़ाई के लिए आर्थिक सहायता', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, स्कूल का बोनाफाइड, मार्कशीट, बैंक पासबुक' }, gu: { n: 'દિવ્યાંગ વિદ્યાર્થીઓની શિષ્યવૃત્તિ', b: 'અભ્યાસ માટે આર્થિક સહાય', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, શાળાનું બોનાફાઇડ, માર્કશીટ, બેંક પાસબુક' } },
+        { id: 'p5', cat: 'pwd', icon: '🚌', hi: { n: 'ST बस में निःशुल्क यात्रा', b: 'पात्रता के अनुसार यात्रा की सुविधा', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, फोटो, निवास प्रमाण पत्र' }, gu: { n: 'ST બસમાં મફત મુસાફરી', b: 'પાત્રતા મુજબ મુસાફરીની સુવિધા', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, ફોટો, રહેઠાણનો પુરાવો' } },
+        { id: 'p6', cat: 'pwd', icon: '💍', hi: { n: 'दिव्यांग विवाह सहायता', b: 'दिव्यांग व्यक्ति के विवाह के लिए आर्थिक सहायता', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, विवाह पंजीकरण प्रमाण पत्र, बैंक पासबुक' }, gu: { n: 'દિવ્યાંગ લગ્ન સહાય', b: 'દિવ્યાંગ વ્યક્તિના લગ્ન માટે સહાય', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, લગ્ન નોંધણી પ્રમાણપત્ર, બેંક પાસબुक' } },
+        { id: 'p7', cat: 'pwd', icon: '🏦', hi: { n: 'दिव्यांग ऋण सहायता योजना', b: 'स्वरोजगार के लिए कम ब्याज पर ऋण', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, आय प्रमाण पत्र, व्यवसाय प्रोजेक्ट रिपोर्ट, बैंक विवरण' }, gu: { n: 'દિવ્યાંગ લોન સહાય યોજના', b: 'સ્વરોજગાર માટે ઓછા વ્યાજે લોન', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, આવકનો દાખલો, વ્યવસાય પ્રોજેક્ટ રિપોર્ટ, બેંક વિગતો' } },
+        { id: 'p8', cat: 'pwd', icon: '🛵', hi: { n: 'दोपहिया वाहन सहायता योजना', b: 'पात्र दिव्यांग व्यक्ति को वाहन खरीदने हेतु सहायता', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, ड्राइविंग लाइसेंस, बैंक पासबुक, वाहन का कोटेशन' }, gu: { n: 'ટુ-વ્હીલર સહાય યોજના', b: 'પાત્ર દિવ્યાંગ વ્યક્તિને વાહન ખરીદી સહાય', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, ડ્રાઇવિંગ લાઇસન્સ, બેંક પાસબુક, વાહનનું કોટેશન' } },
+        { id: 'p9', cat: 'pwd', icon: '❤️', hi: { n: 'निरामया स्वास्थ्य बीमा', b: 'निर्धारित दिव्यांगता के लिए स्वास्थ्य बीमा', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, UDID कार्ड, फोटो' }, gu: { n: 'નિરામયા હેલ્થ ઇન્સ્યોરન્સ', b: 'ચોક્કસ પ્રકારની દિવ્યાંગતા માટે આરોગ્ય વીમો', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, UDID કાર્ડ, ફોટો' } },
+        { id: 'p10', cat: 'pwd', icon: '🧠', hi: { n: 'बौद्धिक दिव्यांगता सहायता', b: 'पात्र व्यक्ति को मासिक ₹1,000 की सहायता', d: 'आधार कार्ड, जन्म प्रमाण, दिव्यांगता प्रमाण पत्र, फोटो' }, gu: { n: 'બૌદ્ધિક અસમર્થતા સહાય', b: 'પાત્ર વ્યક્તિને માસિક ₹1,000', d: 'આધાર કાર્ડ, જન્મનો પુરાવો, દિવ્યાંગતા પ્રમાણપત્ર, ફોટો' } },
+        { id: 'p11', cat: 'pwd', icon: '👨‍👩‍👧', hi: { n: 'परिवार बीमा सहायता', b: 'पात्रता के अनुसार बीमा सहायता', d: 'आधार कार्ड, दिव्यांग व्यक्ति का प्रमाण पत्र, परिवार का प्रमाण, बैंक विवरण' }, gu: { n: 'કુટુંબ વીમા સહાય', b: 'પાત્રતા મુજબ વીમા સહાય', d: 'આધાર કાર્ડ, દિવ્યાંગ વ્યક્તિનું પ્રમાણપત્ર, પરિવારનો પુરાવો, બેંક વિગતો' } },
+        { id: 'p12', cat: 'pwd', icon: '🧰', hi: { n: 'दिव्यांग रोजगार एवं कौशल प्रशिक्षण', b: 'रोजगार के लिए प्रशिक्षण और मार्गदर्शन', d: 'आधार कार्ड, दिव्यांगता प्रमाण पत्र, शैक्षणिक प्रमाण पत्र, फोटो' }, gu: { n: 'રોજગાર અને કૌશલ્ય તાલીમ', b: 'રોજગાર માટે તાલીમ અને માર્ગદર્શન', d: 'આધાર કાર્ડ, દિવ્યાંગતા પ્રમાણપત્ર, શૈક્ષણિક પ્રમાણપત્ર, ફોટો' } }
+      ],
+      shelters: [
+        // Surat (8)
+        { id: 'sh1', city: 'surat', hi: { n: 'पालपुर पाटिया शेल्टर होम', a: 'शांति कुंज गार्डन, 236 प्रशांत नगर, जहांगीराबाद, सीमा नगर, सूरत' }, gu: { n: 'પાલપુર પાટિયા શેલ્ટર હોમ', a: 'શાંતિ કુંજ ગાર્ડન, ૨૩૬ પ્રશાંત નગર, જહાંગીરબાદ, સીમા નગર, સુરત' } },
+        { id: 'sh2', city: 'surat', hi: { n: 'मगोब शेल्टर होम', a: 'एमेजिया BRTS स्टेशन के सामने, डुंभाल ट्रांसपोर्ट गोदाम के पास, मगोब' }, gu: { n: 'મગોબ શેલ્ટર હોમ', a: 'એમેઝિયા BRTS સ્ટેશન સામે, ડુંભાલ ટ્રાન્સપોર્ટ ગોડાઉન નજીક, મગોબ' } },
+        { id: 'sh3', city: 'surat', hi: { n: 'भेस्तान शेल्टर होम', a: 'यूनिटी एस्टेट के पास, CNG पंप के सामने, सूरत-नवसारी रोड' }, gu: { n: 'ભેસ્તાન શેલ્ટર હોમ', a: 'યુનિટી એસ્ટેટ નજીક, CNG પંપ સામે, સુરત-નવસારી રોડ' } },
+        { id: 'sh4', city: 'surat', hi: { n: 'गोराट शेल्टर होम', a: 'सुमन संध्या आवास के सामने, मदनी सोसायटी के पास, गोराट रोड, रांदेर' }, gu: { n: 'ગોરાટ શેલ્ટર હોમ', a: 'સુમન સંધ્યા આવાસ સામે, મદની સોસાયટી પાસે, ગોરાટ રોડ, રાંદેર' } },
+        { id: 'sh5', city: 'surat', hi: { n: 'मोराभागल शेल्टर होम', a: 'सुभाष गार्डन के पास, मोराभागल, रांदेर' }, gu: { n: 'મોરાભાગળ શેલ્ટર હોમ', a: 'સુભાષ ગાર્ડન નજીક, મોરાભાગળ, રાંદેર' } },
+        { id: 'sh6', city: 'surat', hi: { n: 'अलथाण शेल्टर होम', a: 'सोहम सर्कल के पास, बायोडायवर्सिटी पार्क के सामने, अलथाण-भटार रोड' }, gu: { n: 'અલથાણ શેલ્ટર હોમ', a: 'સોહમ સર્કલ નજીક, બાયો ડાયવર્સિટી પાર્ક સામે, અલથાણ-ભટાર રોડ' } },
+        { id: 'sh7', city: 'surat', hi: { n: 'कतारगाम शेल्टर होम', a: 'कतारगाम ज़ोन कार्यालय के सामने, जनता नगर के पीछे' }, gu: { n: 'કતારગામ શેલ્ટર હોમ', a: 'કતારગામ ઝોન ઓફિસ સામે, જનતા નગર પાછળ' } },
+        { id: 'sh8', city: 'surat', hi: { n: 'कोज़वे शेल्टर होम', a: 'सूर्य दर्शन सोसायटी, सिंगणपोर, कतारगाम' }, gu: { n: 'કોઝવે શેલ્ટર હોમ', a: 'સૂર્ય દર્શન સોસાયટી, સિંગણપોર, કતારગામ' } },
+        // Vadodara (10)
+        { id: 'sh9', city: 'vadodara', hi: { n: 'विश्वामित्री रैन बसेरा', a: 'विश्वामित्री टाउनशिप क्षेत्र, वडोदरा – 390011' }, gu: { n: 'વિશ્વામિત્રી રેન બસેરા', a: 'વિશ્વામિત્રી ટાઉનશિપ વિસ્તાર, વડોદરા – 390011' } },
+        { id: 'sh10', city: 'vadodara', hi: { n: 'नवायार्ड–गोरवा ब्रिज शेल्टर', a: 'गोरवा ब्रिज के नीचे, नवायार्ड क्षेत्र' }, gu: { n: 'નવાયાર્ડ–ગોરવા બ્રિજ શેલ્ટર', a: 'ગોરવા બ્રિજની નીચે, નવાયાર્ડ વિસ્તાર' } },
+        { id: 'sh11', city: 'vadodara', hi: { n: 'नवायार्ड–छाणी शेल्टर', a: 'रोहननगर के सामने, TP-20, छाणी–नवायार्ड क्षेत्र' }, gu: { n: 'નવાયાર્ડ–છાણી શેલ્ટર', a: 'રોહનનગરની સામે, TP-20, છાણી–નવાયાર્ડ વિસ્તાર' } },
+        { id: 'sh12', city: 'vadodara', hi: { n: 'अमरनगर शेल्टर', a: 'अमरनगर, नवायार्ड क्षेत्र' }, gu: { n: 'અમરનગર શેલ્ટર', a: 'અમરનગર, નવાયાર્ડ વિસ્તાર' } },
+        { id: 'sh13', city: 'vadodara', hi: { n: 'वासदल ब्रिज शेल्टर', a: 'वडसर ब्रिज के नीचे, वडोदरा' }, gu: { n: 'વાસદળ / વાસદલ બ્રિજ શેલ્ટર', a: 'વડસર બ્રિજની નીચે, વડોદરા' } },
+        { id: 'sh14', city: 'vadodara', hi: { n: 'मकरपुरा शेल्टर', a: 'GIDC मकरपुरा क्षेत्र' }, gu: { n: 'મકરપુરા શેલ્ટર', a: 'GIDC મકરપુરા વિસ્તાર' } },
+        { id: 'sh15', city: 'vadodara', hi: { n: 'लालबाग शेल्टर', a: 'लालबाग ब्रिज क्षेत्र' }, gu: { n: 'લાલબાગ શેલ્ટર', a: 'લાલબાગ બ્રિજ વિસ્તાર' } },
+        { id: 'sh16', city: 'vadodara', hi: { n: 'अक्षर चौक शेल्टर', a: 'अक्षर चौक ब्रिज के नीचे' }, gu: { n: 'અક્ષર ચોક શેલ્ટર', a: 'અક્ષર ચોક બ્રિજની નીચે' } },
+        { id: 'sh17', city: 'vadodara', hi: { n: 'सोमा तालाब शेल्टर', a: 'सोमा तालाब ब्रिज के नीचे' }, gu: { n: 'સોમા તળાવ શેલ્ટર', a: 'સોમા તળાવ બ્રિજની નીચે' } },
+        { id: 'sh18', city: 'vadodara', hi: { n: 'अटलादरा शेल्टर', a: 'अटलादरा, जलारामनगर वाटर टैंक के पीछे' }, gu: { n: 'અટલાદરા શેલ્ટર', a: 'અટલાદરા, જલારામનગર વોટર ટાંકીની પાછળ' } },
+        // Ahmedabad (6)
+        { id: 'sh19', city: 'ahmedabad', hi: { n: 'IIM अहमदाबाद शेल्टर', a: 'IIM अहमदाबाद नए कैंपस के सामने, अंधजन मंडल के पास, वस्त्रापुर – 380015' }, gu: { n: 'IIM અમદાવાદ શેલ્ટર', a: 'IIM નવા કેમ્પસની સામે, અંધજન મંડળ નજીક, વસ્ત્રાપુર – 380015' } },
+        { id: 'sh20', city: 'ahmedabad', hi: { n: 'झाँसी की रानी शेल्टर', a: 'बिमानगर गार्डन के पास, अंबावाड़ी, अहमदाबाद – 380015' }, gu: { n: 'ઝાંસીની રાણી શેલ્ટર', a: 'બિમાનગર ગાર્ડન નજીક, અંબાવાડી, અમદાવાદ – 380015' } },
+        { id: 'sh21', city: 'ahmedabad', hi: { n: 'चांदखेड़ा आश्रय स्थल', a: 'कविशा सोसायटी, निगम नगर, चांदखेड़ा – 382424' }, gu: { n: 'ચાંદખેડા આશ્રયસ્થાન', a: 'કવિશા સોસાયટી, નિગમનગર, ચાંદખેડા – 382424' } },
+        { id: 'sh22', city: 'ahmedabad', hi: { n: 'नारणपुरा रैन बसेरा', a: 'नारणपुरा क्षेत्र, अहमदाबाद – 380052' }, gu: { n: 'નરનપુરા રેન બસેરા', a: 'નરનપુરા વિસ્તાર, અમદાવાદ – 380052' } },
+        { id: 'sh23', city: 'ahmedabad', hi: { n: 'घाटलोडिया रैन बसेरा', a: 'शायोना दर्शन के पास, घाटलोडिया–चाणक्यपुरी – 380061' }, gu: { n: 'ઘાટલોડિયા રેન બસેરા', a: 'શાયોના દર્શન નજીક, ઘાટલોડિયા–ચાણક્યપુરી – 380061' } },
+        { id: 'sh24', city: 'ahmedabad', hi: { n: 'सिविल अस्पताल रैन बसेरा', a: '1200 बेड मल्टी-स्पेशियलिटी अस्पताल के सामने, असरवा – 380016' }, gu: { n: 'સિવિલ હોસ્પિટલ રેન બસેરા', a: '1200 બેડ હોસ્પિટલની સામે, આસારવા – 380016' } }
+      ],
+      nakas: [
+        // Surat (18)
+        { id: 'nk1', city: 'surat', hi: { n: 'भटार मजदूर नाका', a: 'भटार मेन रोड, सूरत' }, gu: { n: 'ભટાર મજૂર નાકા', a: 'ભટાર મેઇન રોડ, સુરત' } },
+        { id: 'nk2', city: 'surat', hi: { n: 'उधना तीन रास्ता नाका', a: 'उधना तीन रास्ता जंक्शन, सूरत' }, gu: { n: 'ઉધના ત્રણ રસ્તા નાકા', a: 'ઉધના ત્રણ રસ્તા જંક્શન, સુરત' } },
+        { id: 'nk3', city: 'surat', hi: { n: 'परवत पाटिया नाका', a: 'परवत पाटिया फ्लाईओवर के पास, सूरत' }, gu: { n: 'પરવત પાટિયા નાકા', a: 'પરવત પાટિયા ફ્લાયઓવર નજીક, સુરત' } },
+        { id: 'nk4', city: 'surat', hi: { n: 'रामनगर मजदूर नाका', a: 'रामनगर, रांदेर रोड, सूरत' }, gu: { n: 'રામનગર મજૂર નાકા', a: 'રામનગર, રાંદેર રોડ, સુરત' } },
+        { id: 'nk5', city: 'surat', hi: { n: 'दक्षेश्वर मजदूर नाका', a: 'दक्षेश्वर नगर के पास, पांडेसरा, सूरत' }, gu: { n: 'દક્ષેશ્વર મજૂર નાકા', a: 'દક્ષેશ્વર નગર નજીક, પાંડેસરા, સુરત' } },
+        { id: 'nk6', city: 'surat', hi: { n: 'चीकुवाड़ी मजदूर नाका', a: 'चीकुवाड़ी–पांडेसरा मेन रोड, सूरत' }, gu: { n: 'ચીકુવાડી મજૂર નાકા', a: 'ચીકુવાડી–પાંડેસરા મેઇન રોડ, સુરત' } },
+        { id: 'nk7', city: 'surat', hi: { n: 'अमरोली मजदूर नाका', a: 'अमरोली चार रास्ता, सूरत' }, gu: { n: 'અમરોલી મજૂર નાકા', a: 'અમરોલી ચાર રસ્તા, સુરત' } },
+        { id: 'nk8', city: 'surat', hi: { n: 'कपोद्रा मजदूर नाका', a: 'कपोद्रा चार रास्ता, सूरत' }, gu: { n: 'કાપોદ્રા મજૂર નાકા', a: 'કાપોદ્રા ચાર રસ્તા, સુરત' } },
+        { id: 'nk9', city: 'surat', hi: { n: 'नीलगिरी मजदूर नाका', a: 'नीलगिरी सर्कल, लिंबायत, सूरत' }, gu: { n: 'નીલગિરી મજૂર નાકા', a: 'નીલગિરી સર્કલ, લિંબાયત, સુરત' } },
+        { id: 'nk10', city: 'surat', hi: { n: 'कतारगाम खावा आश्रम नाका', a: 'खावा आश्रम क्षेत्र, कतारगाम, सूरत' }, gu: { n: 'કતારગામ ખાવા આશ્રમ નાકા', a: 'ખાવા આશ્રમ વિસ્તાર, કતારગામ, સુરત' } },
+        { id: 'nk11', city: 'surat', hi: { n: 'ललिता चौकड़ी नाका', a: 'ललिता चौकड़ी क्षेत्र, सूरत' }, gu: { n: 'લલિતા ચોકડી નાકા', a: 'લલિતા ચોકડી વિસ્તાર, સુરત' } },
+        { id: 'nk12', city: 'surat', hi: { n: 'इच्छानाथ मजदूर नाका', a: 'इच्छानाथ क्षेत्र, सूरत' }, gu: { n: 'ઇચ્છાનાથ મજૂર નાકા', a: 'ઇચ્છાનાથ વિસ્તાર, સુરત' } },
+        { id: 'nk13', city: 'surat', hi: { n: 'चौक नाका', a: 'चौक बाजार क्षेत्र, सूरत' }, gu: { n: 'ચોક નાકા', a: 'ચોક બજાર વિસ્તાર, સુરત' } },
+        { id: 'nk14', city: 'surat', hi: { n: 'सीमाड़ा मजदूर नाका', a: 'सीमाड़ा जंक्शन, सूरत' }, gu: { n: 'સીમાડા મજૂર નાકા', a: 'સીમાડા જંક્શન, સુરત' } },
+        { id: 'nk15', city: 'surat', hi: { n: 'योगी चौक मजदूर नाका', a: 'योगी चौक, सूरत' }, gu: { n: 'યોગી ચોક મજૂર નાકા', a: 'યોગી ચોક, સુરત' } },
+        { id: 'nk16', city: 'surat', hi: { n: 'ऊन पाटिया मजदूर नाका', a: 'ऊन पाटिया क्षेत्र, सूरत' }, gu: { n: 'ઊન પાટિયા મજૂર નાકા', a: 'ઊન પાટિયા વિસ્તાર, સુરત' } },
+        { id: 'nk17', city: 'surat', hi: { n: 'कडोदरा मजदूर नाका', a: 'कडोदरा चार रास्ता, सूरत' }, gu: { n: 'કડોદરા મજૂર નાકા', a: 'કડોદરા ચાર રસ્તા, સુરત' } },
+        { id: 'nk18', city: 'surat', hi: { n: 'अंबोली–कामरेज नाका', a: 'अंबोली–कामरेज रोड क्षेत्र' }, gu: { n: 'અંબોલી–કામરેજ નાકા', a: 'અંબોલી–કામરેજ રોડ વિસ્તાર' } },
+        // Vadodara (5)
+        { id: 'nk19', city: 'vadodara', hi: { n: 'हरिनगर नाका', a: 'हरिनगर ब्रिज के नीचे' }, gu: { n: 'હરિનગર નાકા', a: 'હરિનગર બ્રિજની નીચે' } },
+        { id: 'nk20', city: 'vadodara', hi: { n: 'जुपिटर चार रास्ता', a: 'जुपिटर चार रास्ता क्षेत्र' }, gu: { n: 'જ્યુપિટર ચાર રસ્તા', a: 'જ્યુપિટર ચાર રસ્તા વિસ્તાર' } },
+        { id: 'nk21', city: 'vadodara', hi: { n: 'संगम चार रास्ता', a: 'संगम चार रास्ता क्षेत्र' }, gu: { n: 'સંગમ ચાર રસ્તા', a: 'સંગમ ચાર રસ્તા વિસ્તાર' } },
+        { id: 'nk22', city: 'vadodara', hi: { n: 'गोरवा नाका', a: 'गोरवा क्षेत्र' }, gu: { n: 'ગોરવા નાકા', a: 'ગોરવા વિસ્તાર' } },
+        { id: 'nk23', city: 'vadodara', hi: { n: 'छाणी जकात नाका', a: 'छायापुरी रेलवे स्टेशन के पास' }, gu: { n: 'છાણી જકાત નાકા', a: 'છાયાપુરી રેલવે સ્ટેશન નજીક' } },
+        // Ahmedabad (25)
+        { id: 'nk24', city: 'ahmedabad', hi: { n: 'अखबारनगर नाका', a: 'अखबारनगर सर्कल, नवा वाडज' }, gu: { n: 'અખબારનગર નાકા', a: 'અખબારનગર સર્કલ, નવાવાડજ' } },
+        { id: 'nk25', city: 'ahmedabad', hi: { n: 'चांदलोडिया नाका', a: 'चांदलोडिया रेलवे ब्रिज के नीचे' }, gu: { n: 'ચાંદલોડિયા નાકા', a: 'ચાંદલોડિયા રેલવે બ્રિજ નીચે' } },
+        { id: 'nk26', city: 'ahmedabad', hi: { n: 'दाणीलीमडा नाका', a: 'दाणीलीमडा चार रास्ता' }, gu: { n: 'દાણીલીમડા નાકા', a: 'દાણીલીમડા ચાર રસ્તા' } },
+        { id: 'nk27', city: 'ahmedabad', hi: { n: 'नरोडा पाटिया नाका', a: 'नरोडा पाटिया, अहमदाबाद' }, gu: { n: 'નરોડા પાટિયા નાકા', a: 'નરોડા પાટિયા, અમદાવાદ' } },
+        { id: 'nk28', city: 'ahmedabad', hi: { n: 'वेजलपुर नाका', a: 'वेजलपुर चार रास्ता' }, gu: { n: 'વેજલપુર નાકા', a: 'વેજલપુર ચાર રસ્તા' } },
+        { id: 'nk29', city: 'ahmedabad', hi: { n: 'अंबावाड़ी नाका', a: 'सी. एन. विद्यालय के पास' }, gu: { n: 'અંબાવાડી નાકા', a: 'સી. એન. વિદ્યાલય નજીક' } },
+        { id: 'nk30', city: 'ahmedabad', hi: { n: 'CTM नाका', a: 'CTM चार रास्ता, अहमदाबाद' }, gu: { n: 'CTM નાકા', a: 'CTM ચાર રસ્તા, અમદાવાદ' } },
+        { id: 'nk31', city: 'ahmedabad', hi: { n: 'बापूनगर नाका', a: 'बापूनगर चार रास्ता' }, gu: { n: 'બાપુનગર નાકા', a: 'બાપુનગર ચાર રસ્તા' } },
+        { id: 'nk32', city: 'ahmedabad', hi: { n: 'जवाहर चौक नाका', a: 'जवाहर चौक, मणिनगर' }, gu: { n: 'જવાહર ચોક નાકા', a: 'જવાહર ચોક, મણિનગર' } },
+        { id: 'nk33', city: 'ahmedabad', hi: { n: 'मजदूरगाम नाका', a: 'गीतामंदिर रोड, मजदूरगाम' }, gu: { n: 'મજૂરગામ નાકા', a: 'ગીતામંદિર રોડ, મજૂરગામ' } },
+        { id: 'nk34', city: 'ahmedabad', hi: { n: 'मेघाणीनगर नाका', a: 'रामेश्वर महादेव मंदिर के पास' }, gu: { n: 'મેઘાણીનગર નાકા', a: 'રામેશ્વર મહાદેવ મંદિર નજીક' } },
+        { id: 'nk35', city: 'ahmedabad', hi: { n: 'मेघाणीनगर बस स्टैंड नाका', a: 'मेघाणीनगर अंतिम बस स्टैंड' }, gu: { n: 'મેઘાણીનગર બસ સ્ટેન્ડ નાકા', a: 'મેઘાણીનગર છેલ્લું બસ સ્ટેન્ડ' } },
+        { id: 'nk36', city: 'ahmedabad', hi: { n: 'रायपुर नाका', a: 'रायपुर, बिग बाजार के पास' }, gu: { n: 'રાયપુર નાકા', a: 'રાયપુર, બિગ બજાર નજીક' } },
+        { id: 'nk37', city: 'ahmedabad', hi: { n: 'गुरुकुल नाका', a: 'गुरुकुल रोड, मेमनगर' }, gu: { n: 'ગુરુકુળ નાકા', a: 'ગુરુકુળ રોડ, મેમનગર' } },
+        { id: 'nk38', city: 'ahmedabad', hi: { n: 'घाटलोडिया नाका', a: 'घाटलोडिया चार रास्ता' }, gu: { n: 'ઘાટલોડિયા નાકા', a: 'ઘાટલોડિયા ચાર રસ્તા' } },
+        { id: 'nk39', city: 'ahmedabad', hi: { n: 'ठक्करबापानगर नाका', a: 'ठक्करबापानगर चार रास्ता' }, gu: { n: 'ઠક્કરબાપાનગર નાકા', a: 'ઠક્કરબાપાનગર ચાર રસ્તા' } },
+        { id: 'nk40', city: 'ahmedabad', hi: { n: 'ओढव नाका', a: 'ओढव रोड / चार रास्ता' }, gu: { n: 'ઓઢવ નાકા', a: 'ઓઢવ રોડ / ચાર રસ્તા' } },
+        { id: 'nk41', city: 'ahmedabad', hi: { n: 'नरोल नाका', a: 'नरोल चार रास्ता' }, gu: { n: 'નરોલ નાકા', a: 'નરોલ ચાર રસ્તા' } },
+        { id: 'nk42', city: 'ahmedabad', hi: { n: 'इसनपुर नाका', a: 'इसनपुर चार रास्ता' }, gu: { n: 'ઈસનપુર નાકા', a: 'ઈસનપુર ચાર રસ્તા' } },
+        { id: 'nk43', city: 'ahmedabad', hi: { n: 'जुहापुरा नाका', a: 'जुहापुरा मुख्य रोड' }, gu: { n: 'જુહાપુરા નાકા', a: 'જુહાપુરા મુખ્ય રોડ' } },
+        { id: 'nk44', city: 'ahmedabad', hi: { n: 'वासणा नाका', a: 'वासणा बस स्टैंड के पास' }, gu: { n: 'વાસણા નાકા', a: 'વાસણા બસ સ્ટેન્ડ નજીક' } },
+        { id: 'nk45', city: 'ahmedabad', hi: { n: 'चांदखेड़ा नाका', a: 'चांदखेड़ा मुख्य रोड' }, gu: { n: 'ચાંદખેડા નાકા', a: 'ચાંદખેડા મુખ્ય રોડ' } },
+        { id: 'nk46', city: 'ahmedabad', hi: { n: 'शाहपुर नाका', a: 'शाहपुर क्षेत्र, अहमदाबाद' }, gu: { n: 'શાહપુર નાકા', a: 'શાહપુર વિસ્તાર, અમદાવાદ' } },
+        { id: 'nk47', city: 'ahmedabad', hi: { n: 'बोपल नाका', a: 'बोपल चार रास्ता' }, gu: { n: 'બોપલ નાકા', a: 'બોપલ ચાર રસ્તા' } },
+        { id: 'nk48', city: 'ahmedabad', hi: { n: 'सुखरामनगर नाका', a: 'सुखरामनगर क्षेत्र' }, gu: { n: 'સુખરામનગર નાકા', a: 'સુખરામનગર વિસ્તાર' } }
+      ],
+      helplines: [
+        { id: 'hl1', num: '112', icon: '🚨', hi: 'आपातकालीन सहायता (पुलिस व अन्य)', gu: 'ઇમરજન્સી સહાય (પોલીસ અને અન્ય)' },
+        { id: 'hl2', num: '108', icon: '🚑', hi: 'एम्बुलेंस सेवा (दुर्घटना/बीमारी)', gu: 'એમ્બ્યુલન્સ સેવા (અકસ્માત/બીમારી)' },
+        { id: 'hl3', num: '1098', icon: '🧒', hi: 'चाइल्ड हेल्पलाइन (बच्चों की सुरक्षा)', gu: 'ચાઇલ્ડ હેલ્પલાઇન (બાળકોની સુરક્ષા)' },
+        { id: 'hl4', num: '181', icon: '👩', hi: 'महिला हेल्पलाइन (महिला सुरक्षा)', gu: 'મહિલા હેલ્પલાઇન (મહિલા સુરક્ષા)' },
+        { id: 'hl5', num: '14416', icon: '🧠', hi: 'टेली-मानसिक स्वास्थ्य सहायता', gu: 'ટેલિ-માનસિક આરોગ્ય સહાય' }
+      ]
+    };
+
+    const RIGHTS = {
+      hi: [
+        { icon: '💰', t: '1. समय पर और उचित वेतन पाने का अधिकार', p: 'काम शुरू करने से पहले दैनिक या मासिक वेतन स्पष्ट करें। हाजिरी और पैसों का हिसाब रखें। वेतन बकाया रहने पर श्रम विभाग (9484497733) से संपर्क करें।' },
+        { icon: '⛑️', t: '2. काम के दौरान सुरक्षा पाने का अधिकार', p: 'साइट पर हेलमेट, सेफ्टी शूज़, दस्ताने, सेफ्टी बेल्ट/हार्नेस, सेफ्टी नेट और बैरिकेड होने चाहिए। खतरनाक स्थिति की तुरंत सूचना दें।' },
+        { icon: '⏰', t: '3. काम के घंटे, आराम और ओवरटाइम', p: 'काम शुरू और समाप्त होने का समय जानें। अतिरिक्त काम के घंटों का रिकॉर्ड रखें और ओवरटाइम वेतन के बारे में पहले से पूछें।' },
+        { icon: '💧', t: '4. स्वच्छ पानी, शौचालय और स्वास्थ्य सुविधा', p: 'साइट पर साफ पीने का पानी, पुरुष व महिला के लिए अलग शौचालय, साबुन-पानी, प्राथमिक उपचार और आराम की जगह होनी चाहिए।' },
+        { icon: '👩', t: '5. महिला श्रमिकों के विशेष अधिकार', p: 'समान काम के लिए समान वेतन, यौन उत्पीड़न से सुरक्षा, मातृत्व लाभ, स्वच्छ शौचालय और गर्भावस्था में सुरक्षित काम।' },
+        { icon: '🪪', t: '6. ई-निर्माण कार्ड और सरकारी योजनाएँ', p: 'गुजरात बिल्डिंग एंड अदर कंस्ट्रक्शन वर्कर्स वेलफेयर बोर्ड में पंजीकरण करवाएँ और शिक्षा, प्रसूति, चिकित्सा व दुर्घटना सहायता का लाभ लें।' },
+        { icon: '🎒', t: '7. बच्चों की शिक्षा और देखभाल', p: 'बच्चों को जोखिम भरे काम में न लगाएँ। नजदीकी स्कूल में प्रवेश दिलाएँ और शिक्षा सहायता एवं छात्रावास योजना की जानकारी लें।' },
+        { icon: '🚑', t: '8. साइट पर दुर्घटना होने पर क्या करें?', p: 'तुरंत 112 या 108 पर कॉल करें। अस्पताल के दस्तावेज, तारीख और गवाहों की जानकारी सुरक्षित रखें।' },
+        { icon: '🏠', t: '9. प्रवासी श्रमिकों के आवास और समस्याएँ', p: 'रहने की जगह न होने पर महानगरपालिका के आश्रय गृह के बारे में जानकारी लें। पहचान पत्र सुरक्षित रखें।' },
+        { icon: '📞', t: '10. अन्याय होने पर शिकायत कहाँ करें?', p: 'वेतन बकाया: 9484497733 | दुर्घटना: 112 / 108 | महिला उत्पीड़न: 181 या शिकायत समिति | आवास: आश्रय गृह।' },
+        { icon: '💡', t: '11. सरल उदाहरण (5 स्थितियाँ)', p: '• 1 महीने का वेतन बाकी हो तो हिसाब के साथ शिकायत करें।\n• बिना हेलमेट ऊँचाई पर काम से मना करें।\n• महिला उत्पीड़न पर 181 पर कॉल करें।\n• बच्चे की पढ़ाई छूटने पर बोर्ड सहायता लें।\n• रहने की जगह न होने पर आश्रय गृह जाएँ।' },
+        { icon: '⚖️', t: '12. निःशुल्क कानूनी सहायता', p: 'वकील का मार्गदर्शन, वेतन बकाया, दुर्घटना, उत्पीड़न या योजना न मिलने पर शिकायत दर्ज करने में सहायता।' }
+      ],
+      gu: [
+        { icon: '💰', t: '1. સમયસર અને યોગ્ય વેતન મેળવવાનો હક', p: 'કામ શરૂ કરતાં પહેલાં વેતન સ્પષ્ટ કરો. હાજરી અને પૈસાનો હિસાબ રાખો. બાકી રહે તો 9484497733 પર સંપર્ક કરો.' },
+        { icon: '⛑️', t: '2. કામ દરમિયાન સલામતી મેળવવાનો હક', p: 'સાઈટ પર હેલ્મેટ, સેફ્ટી શૂઝ, હાથમોજાં, સેફ્ટી બેલ્ટ અને બેરિકેડ હોવા જોઈએ. જોખમી સ્થિતિની તરત જાણ કરો.' },
+        { icon: '⏰', t: '3. કામના કલાકો, આરામ અને ઓવરટાઈમ', p: 'કામનો સમય સ્પષ્ટ જાણો. વધારાના કામના કલાકોની નોંધ રાખો અને ઓવરટાઈમ વેતન અંગે પૂછો.' },
+        { icon: '💧', t: '4. સ્વચ્છ પાણી, શૌચાલય અને આરોગ્ય સુવિધા', p: 'સાઈટ પર પીવાનું પાણી, અલગ શૌચાલય, સાબુ-પાણી, પ્રાથમિક સારવાર અને આરામની જગ્યા હોવી જોઈએ.' },
+        { icon: '👩', t: '5. મહિલા શ્રમિકોના ખાસ હકો', p: 'સમાન કામ માટે સમાન વેતન, જાતીય સતામણીથી રક્ષણ, પ્રસૂતિ લાભ અને ગર્ભાવસ્થામાં સુરક્ષિત કામ.' },
+        { icon: '🪪', t: '6. ઈ-નિર્માણ કાર્ડ અને સરકારી યોજનાઓ', p: 'બાંધકામ શ્રમિક કલ્યાણ બોર્ડમાં નોંધણી કરાવીને શિક્ષણ, પ્રસૂતિ, તબીબી અને અકસ્માત સહાય મેળવો.' },
+        { icon: '🎒', t: '7. બાળકોના શિક્ષણ અને સંભાળની જાણકારી', p: 'બાળકોને જોખમી કામમાં ન લગાડો. નજીકની શાળામાં પ્રવેશ અપાવો અને શિક્ષણ સહાય મેળવો.' },
+        { icon: '🚑', t: '8. સાઈટ પર અકસ્માત થાય તો શું કરવું?', p: 'તાત્કાલિક 112 અથવા 108 પર કોલ કરો. હોસ્પિટલના દસ્તાવેજો અને સાક્ષીઓની વિગતો સાચવો.' },
+        { icon: '🏠', t: '9. સ્થળાંતરિત શ્રમિકોના રહેઠાણ', p: 'રહેવાની જગ્યા ન હોય તો મહાનગરપાલિકાના આશ્રય ગૃહ વિશે પૂછો. ઓળખપત્ર સાચવો.' },
+        { icon: '📞', t: '10. અન્યાય થાય તો ફરિયાદ ક્યાં કરવી?', p: 'વેતન બાકી: 9484497733 | અકસ્માત: 112 / 108 | મહિલા હેલ્પલાઇન: 181 | રહેઠાણ: આશ્રય ગૃહ.' },
+        { icon: '💡', t: '11. સરળ ઉદાહરણો (5 પરિસ્થિતિઓ)', p: '• વેતન બાકી હોય તો હિસાબ સાથે ફરિયાદ કરો.\n• હેલ્મેટ વગર ઊંચાઈ પર કામ ન કરો.\n• મહિલા સતામણી સામે 181 પર કોલ કરો.\n• બાળકનો અભ્યાસ છૂટી જાય તો સહાય મેળવો.\n• રહેવાની જગ્યા ન હોય તો આશ્રય ગૃહ જાઓ.' },
+        { icon: '⚖️', t: '12. મફત કાનૂની સહાય', p: 'વકીલનું માર્ગદર્શન અને વેતન, અકસ્માત કે સતામણી અંગે ફરિયાદ પ્રક્રિયામાં મદદ.' }
+      ]
+    };
+
+    const SERVICES = {
+      hi: [
+        '⚖️ कानूनी सहायता और श्रमिकों के अधिकारों की जानकारी',
+        '🏛️ सरकारी योजनाओं और मिलने वाले लाभों की जानकारी',
+        '🪪 ई-निर्माण, ई-श्रम और आयुष्मान कार्ड मार्गदर्शन',
+        '💰 वेतन और मजदूरी से संबंधित समस्याओं में सहायता',
+        '⛑️ कार्यस्थल दुर्घटनाओं और मृत्यु मामलों में मार्गदर्शन',
+        '📋 प्रवासी श्रमिकों की समस्याओं का पंजीकरण'
+      ],
+      gu: [
+        '⚖️ કાનૂની સહાય અને શ્રમિકોના અધિકારો અંગે માહિતી',
+        '🏛️ સરકારી યોજનાઓ અને મળવાપાત્ર લાભોની માહિતી',
+        '🪪 ઈ-નિર્માણ, ઈ-શ્રમ અને આયુષ્માન કાર્ડ અંગે માર્ગદર્શન',
+        '💰 પગાર અને મજૂરી સંબંધિત સમસ્યાઓમાં સહાય',
+        '⛑️ કામના સ્થળે અકસ્માત અને મૃત્યુના કિસ્સામાં માર્ગદર્શન',
+        '📋 સ્થળાંતરિત શ્રમિકોની સમસ્યાઓની નોંધણી'
+      ]
+    };
+
+    const UI = {
+      hi: {
+        title: 'माइग्रेशन सहाय',
+        sub: 'प्रवासी श्रमिक सहायता',
+        langBtn: 'ગુજરાતી',
+        cityLabel: 'शहर:',
+        nav: { schemes: 'योजनाएँ', shelters: 'आश्रय गृह', naka: 'मजदूर नाका', rights: 'अधिकार', helpline: 'हेल्पलाइन' },
+        cats: [
+          { id: 'male', icon: '👷‍♂️', label: 'भाइयों के लिए', color: 'blue' },
+          { id: 'female', icon: '👷‍♀️', label: 'बहनों के लिए', color: 'purple' },
+          { id: 'kids', icon: '👶', label: 'बच्चों के लिए', color: 'orange' },
+          { id: 'pwd', icon: '♿', label: 'दिव्यांगजन', color: 'green' }
+        ],
+        benefit: 'लाभ किसे मिलेगा?',
+        docs: 'आवश्यक दस्तावेज',
+        map: 'नक्शा देखें',
+        search: 'मजदूर नाका या क्षेत्र खोजें...',
+        callNow: 'अभी कॉल करें',
+        helplineTitle: 'माइग्रेशन हेल्पलाइन डेस्क',
+        services: 'हमारी सेवाएँ',
+        emerg: 'आपातकालीन हेल्पलाइन नंबर',
+        rightsTitle: 'निर्माण श्रमिकों के 12 अधिकार',
+        adminBtn: 'एडमिन',
+        savedToast: '✅ सफलतापूर्वक सहेजा गया',
+        deletedToast: '🗑️ हटा दिया गया',
+        resetToast: '🔄 डिफ़ॉल्ट डेटा पुनर्स्थापित किया गया'
+      },
+      gu: {
+        title: 'પ્રવાસી સહાય',
+        sub: 'સ્થળાંતરિત શ્રમિક સહાય',
+        langBtn: 'हिन्दी',
+        cityLabel: 'શહેર:',
+        nav: { schemes: 'યોજનાઓ', shelters: 'શેલ્ટર હોમ', naka: 'મજુર નાકા', rights: 'મારા હકો', helpline: 'હેલ્પલાઈન' },
+        cats: [
+          { id: 'male', icon: '👷‍♂️', label: 'ભાઈઓ માટે', color: 'blue' },
+          { id: 'female', icon: '👷‍♀️', label: 'બહેનો માટે', color: 'purple' },
+          { id: 'kids', icon: '👶', label: 'બાળકો માટે', color: 'orange' },
+          { id: 'pwd', icon: '♿', label: 'દિવ્યાંગ માટે', color: 'green' }
+        ],
+        benefit: 'કોને લાભ મળે?',
+        docs: 'જરૂરી દસ્તાવેજો',
+        map: 'નકશો જુઓ',
+        search: 'મજુર નાકા અથવા વિસ્તાર શોધો...',
+        callNow: 'હમણાં કોલ કરો',
+        helplineTitle: 'માઈગ્રેશન હેલ્પલાઈન ડેસ્ક',
+        services: 'અમારી સેવાઓ',
+        emerg: 'ઇમરજન્સી હેલ્પલાઇન નંબર',
+        rightsTitle: 'બાંધકામ શ્રમિકોના 12 હકો',
+        adminBtn: 'એડમિન',
+        savedToast: '✅ સફળતાપૂર્વક સાચવ્યું',
+        deletedToast: '🗑️ કાઢી નાખવામાં આવ્યું',
+        resetToast: '🔄 ડિફોલ્ટ ડેટા પુનઃસ્થાપિત કર્યો'
+      }
+    };
+
+    const ADMIN_I18N = {
+      hi: {
+        headerTitle: '🛡️ एडमिन पैनल',
+        headerSub: 'पूर्ण CRUD प्रबंधन',
+        backBtn: 'वापस',
+        logoutBtn: 'लॉग आउट',
+        loginHeaderTitle: '🔒 एडमिन लॉग इन',
+        loginTitle: 'एडमिन लॉग इन',
+        loginSub: 'शहर, योजनाएँ, आश्रय और हेल्पलाइन प्रबंधित करें',
+        loginIdLabel: 'एडमिन आईडी',
+        loginPassLabel: 'पासवर्ड',
+        loginBtn: 'लॉग इन करें',
+        loginErr: 'गलत आईडी या पासवर्ड! (ID: admin, Pass: Admin@2026)',
+        demoCreds: 'डेमो लॉग इन विवरण:',
+        kpi: { cities: 'शहर', schemes: 'योजनाएँ', shelters: 'आश्रय गृह', nakas: 'मज़दूर नाका' },
+        tabs: { cities: 'शहर', schemes: 'योजनाएँ', shelters: 'आश्रय गृह', nakas: 'मज़दूर नाका', helplines: 'हेल्पलाइन' },
+        cats: { male: '👷‍♂️ भाइयों के लिए', female: '👷‍♀️ बहनों के लिए', kids: '👶 बच्चों के लिए', pwd: '♿ दिव्यांगजन' },
+        forms: {
+          addCity: '➕ नया शहर जोड़ें',
+          cHiPh: 'हिन्दी नाम (जैसे: राजकोट)',
+          cGuPh: 'ગુજરાતી નામ (જેમ કે: રાજકોટ)',
+          saveCity: 'शहर सहेजें',
+          addScheme: '➕ नई योजना जोड़ें',
+          editScheme: '✏️ योजना संपादित करें',
+          sHiNPh: 'योजना का नाम (हिन्दी)',
+          sGuNPh: 'યોજનાનું નામ (ગુજરાતી)',
+          sHiBPh: 'लाभ (हिन्दी)',
+          sGuBPh: 'લાભ (ગુજરાતી)',
+          sHiDPh: 'आवश्यक दस्तावेज (हिन्दी)',
+          sGuDPh: 'જરૂરી દસ્તાવેજો (ગુજરાતી)',
+          saveScheme: 'योजना जोड़ें',
+          addShelter: '➕ नया आश्रय गृह जोड़ें',
+          editShelter: '✏️ आश्रय गृह संपादित करें',
+          shHiNPh: 'आश्रय गृह का नाम (हिन्दी)',
+          shGuNPh: 'શેલ્ટર હોમનું નામ (ગુજરાતી)',
+          shHiAPh: 'पता (हिन्दी)',
+          shGuAPh: 'સરનામું (ગુજરાતી)',
+          shMapLinkPh: 'Google Maps लिंक (वैकल्पिक — सहेजने पर स्थायी रहेगा)',
+          shMapLinkBadge: '📍 कस्टम नक्शा लिंक',
+          saveShelter: 'आश्रय गृह जोड़ें',
+          addNaka: '➕ नया मज़दूर नाका जोड़ें',
+          editNaka: '✏️ मज़दूर नाका संपादित करें',
+          nkHiNPh: 'नाका का नाम (हिन्दी)',
+          nkGuNPh: 'નાકાનું નામ (ગુજરાતી)',
+          nkHiAPh: 'पता / क्षेत्र (हिन्दी)',
+          nkGuAPh: 'વિસ્તાર (ગુજરાતી)',
+          saveNaka: 'नाका जोड़ें',
+          addHelpline: '➕ नई हेल्पलाइन जोड़ें',
+          editHelpline: '✏️ हेल्पलाइन संपादित करें',
+          hlNumPh: 'फ़ोन नंबर (जैसे: 1098)',
+          hlHiPh: 'विवरण (हिन्दी)',
+          hlGuPh: 'વિગત (ગુજરાતી)',
+          saveHelpline: 'हेल्पलाइन जोड़ें',
+          updateBtn: 'अपडेट करें',
+          cancelBtn: 'रद्द करें',
+          resetBtn: '🔄 डिफ़ॉल्ट DOCX डेटा पर रीसेट करें'
+        },
+        editTitle: 'संपादित करें',
+        deleteTitle: 'हटाएँ',
+        loggedInToast: '✅ एडमिन लॉग इन सफल',
+        loggedOutToast: 'लॉग आउट हो गया',
+        minCityToast: 'कम से कम 1 शहर आवश्यक है',
+        resetTitle: 'डेटा रीसेट करें?',
+        resetMsg: 'क्या आप सभी डेटा को डिफ़ॉल्ट DOCX डेटा पर रीसेट करना चाहते हैं?',
+        resetName: 'सभी शहर, योजनाएँ, आश्रय और नाके',
+        resetYes: 'हाँ, रीसेट करें',
+        delTitle: 'क्या आप हटाना चाहते हैं?',
+        delMsg: 'क्या आप वाकई इस आइटम को स्थायी रूप से हटाना चाहते हैं?',
+        delYes: 'हाँ, हटाएँ'
+      },
+      gu: {
+        headerTitle: '🛡️ એડમિન પેનલ',
+        headerSub: 'સંપૂર્ણ CRUD મેનેજમેન્ટ',
+        backBtn: 'પાછા',
+        logoutBtn: 'લોગ આઉટ',
+        loginHeaderTitle: '🔒 એડમિન લોગ ઇન',
+        loginTitle: 'એડમિન લોગ ઇન',
+        loginSub: 'શહેર, યોજનાઓ, શેલ્ટર અને હેલ્પલાઈન મેનેજ કરો',
+        loginIdLabel: 'એડમિન આઈડી',
+        loginPassLabel: 'પાસવર્ડ',
+        loginBtn: 'લોગ ઇન કરો',
+        loginErr: 'ખોટું ID અથવા પાસવર્ડ! (ID: admin, Pass: Admin@2026)',
+        demoCreds: 'ડેમો લોગ ઇન વિગતો:',
+        kpi: { cities: 'શહેરો', schemes: 'યોજનાઓ', shelters: 'શેલ્ટર હોમ', nakas: 'મજૂર નાકા' },
+        tabs: { cities: 'શહેરો', schemes: 'યોજનાઓ', shelters: 'શેલ્ટર હોમ', nakas: 'મજૂર નાકા', helplines: 'હેલ્પલાઈન' },
+        cats: { male: '👷‍♂️ ભાઈઓ માટે', female: '👷‍♀️ બહેનો માટે', kids: '👶 બાળકો માટે', pwd: '♿ દિવ્યાંગ માટે' },
+        forms: {
+          addCity: '➕ નવું શહેર ઉમેરો',
+          cHiPh: 'हिन्दी नाम (જેમ કે: राजकोट)',
+          cGuPh: 'ગુજરાતી નામ (જેમ કે: રાજકોટ)',
+          saveCity: 'શહેર સાચવો',
+          addScheme: '➕ નવી યોજના ઉમેરો',
+          editScheme: '✏️ યોજના સુધારો',
+          sHiNPh: 'योजना का नाम (हिन्दी)',
+          sGuNPh: 'યોજનાનું નામ (ગુજરાતી)',
+          sHiBPh: 'लाभ (हिन्दी)',
+          sGuBPh: 'લાભ (ગુજરાતી)',
+          sHiDPh: 'आवश्यक दस्तावेज (हिन्दी)',
+          sGuDPh: 'જરૂરી દસ્તાવેજો (ગુજરાતી)',
+          saveScheme: 'યોજના ઉમેરો',
+          addShelter: '➕ નવું શેલ્ટર હોમ ઉમેરો',
+          editShelter: '✏️ શેલ્ટર હોમ સુધારો',
+          shHiNPh: 'आश्रय गृह का नाम (हिन्दी)',
+          shGuNPh: 'શેલ્ટર હોમનું નામ (ગુજરાતી)',
+          shHiAPh: 'पता (हिन्दी)',
+          shGuAPh: 'સરનામું (ગુજરાતી)',
+          shMapLinkPh: 'Google Maps લિંક (વૈકલ્પિક — સાચવ્યા પછી કાયમી રહેશે)',
+          shMapLinkBadge: '📍 કસ્ટમ નકશા લિંક',
+          saveShelter: 'શેલ્ટર હોમ ઉમેરો',
+          addNaka: '➕ નવું મજૂર નાકા ઉમેરો',
+          editNaka: '✏️ મજૂર નાકા સુધારો',
+          nkHiNPh: 'नाका का नाम (हिन्दी)',
+          nkGuNPh: 'નાકાનું નામ (ગુજરાતી)',
+          nkHiAPh: 'पता / क्षेत्र (हिन्दी)',
+          nkGuAPh: 'વિસ્તાર (ગુજરાતી)',
+          saveNaka: 'નાકા ઉમેરો',
+          addHelpline: '➕ નવી હેલ્પલાઈન ઉમેરો',
+          editHelpline: '✏️ હેલ્પલાઈન સુધારો',
+          hlNumPh: 'ફોન નંબર (જેમ કે: 1098)',
+          hlHiPh: 'विवरण (हिन्दी)',
+          hlGuPh: 'વિગત (ગુજરાતી)',
+          saveHelpline: 'હેલ્પલાઈન ઉમેરો',
+          updateBtn: 'અપડેટ કરો',
+          cancelBtn: 'રદ કરો',
+          resetBtn: '🔄 ડિફોલ્ટ DOCX ડેટા પર રીસેટ કરો'
+        },
+        editTitle: 'સુધારો',
+        deleteTitle: 'કાઢી નાખો',
+        loggedInToast: '✅ એડમિન લોગ ઇન સફળ',
+        loggedOutToast: 'લોગ આઉટ થયું',
+        minCityToast: 'ઓછામાં ઓછું 1 શહેર જરૂરી છે',
+        resetTitle: 'ડેટા રીસેટ કરવો?',
+        resetMsg: 'શું તમે બધો ડેટા ડિફોલ્ટ DOCX ડેટા પર રીસેટ કરવા માંગો છો?',
+        resetName: 'બધા શહેર, યોજનાઓ, શેલ્ટર અને નાકા',
+        resetYes: 'હા, રીસેટ કરો',
+        delTitle: 'શું તમે કાઢી નાખવા માંગો છો?',
+        delMsg: 'શું તમે ખરેખર આ આઇટમને કાયમ માટે કાઢી નાખવા માંગો છો?',
+        delYes: 'હા, કાઢી નાખો'
+      }
+    };
+
+    /* =====================================================================
+       STATE & PERSISTENCE
+       ===================================================================== */
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+    let lang = 'hi'; // Hindi default
+    let isDark = false;
+    let mode = 'user'; // 'user' | 'login' | 'admin'
+    let userTab = 'schemes';
+    let currentCity = db.cities[0]?.id || 'surat';
+    let schemeCat = 'male';
+    let nakaQuery = '';
+
+    // Admin State
+    let adminTab = 'cities'; // 'cities' | 'schemes' | 'shelters' | 'nakas' | 'helplines'
+    let editingItem = null; // null or { type, id }
+    let pendingDelete = null; // null or { type, id, label }
+    function openDeleteModal(type, id, label) {
+      pendingDelete = { type, id, label };
+      const titleEl = document.getElementById('confirmTitle');
+      const msgEl = document.getElementById('confirmMsg');
+      const nameEl = document.getElementById('confirmItemName');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const yesBtn = document.getElementById('confirmYesBtn');
+      const a = ADMIN_I18N[lang];
+
+      if (type === 'reset') {
+        titleEl.textContent = a.resetTitle;
+        msgEl.textContent = a.resetMsg;
+        nameEl.textContent = a.resetName;
+        cancelBtn.textContent = a.forms.cancelBtn;
+        yesBtn.textContent = a.resetYes;
+      } else {
+        titleEl.textContent = a.delTitle;
+        msgEl.textContent = a.delMsg;
+        nameEl.textContent = label || id;
+        cancelBtn.textContent = a.forms.cancelBtn;
+        yesBtn.textContent = a.delYes;
+      }
+
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDelete = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function confirmPendingDelete() {
+      if (!pendingDelete) return;
+      const { type, id } = pendingDelete;
+      closeDeleteModal();
+
+      if (type === 'reset') {
+        db = JSON.parse(JSON.stringify(DEFAULT_DB));
+        saveDB();
+        currentCity = db.cities[0].id;
+        editingItem = null;
+        render();
+        showToast(UI[lang].resetToast);
+        return;
+      }
+      if (type === 'city') {
+        db.cities = db.cities.filter(c => c.id !== id);
+        if (currentCity === id && db.cities.length) currentCity = db.cities[0].id;
+      } else if (type === 'scheme') {
+        db.schemes = db.schemes.filter(x => x.id !== id);
+      } else if (type === 'shelter') {
+        db.shelters = db.shelters.filter(x => x.id !== id);
+      } else if (type === 'naka') {
+        db.nakas = db.nakas.filter(x => x.id !== id);
+      } else if (type === 'helpline') {
+        db.helplines = db.helplines.filter(x => x.id !== id);
+      }
+      saveDB();
+      render();
+      showToast(UI[lang].deletedToast);
+    }
+
+    function resetAllData() {
+      openDeleteModal('reset', 'all', 'Default DOCX Data');
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    }
+
+    function getCityName(cid) {
+      const c = db.cities.find(x => x.id === cid);
+      return c ? c[lang] : cid;
+    }
+
+    function toggleLang() {
+      lang = lang === 'hi' ? 'gu' : 'hi';
+      document.documentElement.lang = lang;
+      document.body.classList.toggle('lang-gu', lang === 'gu');
+      document.body.classList.toggle('lang-hi', lang === 'hi');
+      render();
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      document.body.classList.toggle('dark', isDark);
+      renderHeader();
+    }
+
+    function openAdminGate() {
+      if (sessionStorage.getItem('ms_admin_logged') === '1') {
+        mode = 'admin';
+      } else {
+        mode = 'login';
+      }
+      render();
+    }
+
+    function backToUser() {
+      mode = 'user';
+      editingItem = null;
+      if (!db.cities.find(c => c.id === currentCity) && db.cities.length) {
+        currentCity = db.cities[0].id;
+      }
+      render();
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('ms_admin_logged');
+      mode = 'user';
+      editingItem = null;
+      render();
+      showToast(ADMIN_I18N[lang].loggedOutToast);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginId').value.trim();
+      const pw = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginErr');
+      if (id === ADMIN_ID && pw === ADMIN_PASS) {
+        sessionStorage.setItem('ms_admin_logged', '1');
+        mode = 'admin';
+        render();
+        showToast(ADMIN_I18N[lang].loggedInToast);
+      } else {
+        err.textContent = ADMIN_I18N[lang].loginErr;
+        err.classList.remove('hidden');
+      }
+    }
+
+    /* =====================================================================
+       RENDER HEADER
+       ===================================================================== */
+    function renderHeader() {
+      const t = UI[lang];
+      const a = ADMIN_I18N[lang];
+      const header = document.getElementById('appHeader');
+
+      if (mode === 'admin') {
+        header.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="backToUser()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold flex-shrink-0 cursor-pointer" title="${a.backBtn}">
+                ${ICONS.arrowLeft(18)}
+              </button>
+              <div class="min-w-0">
+                <div class="text-[15px] font-extrabold truncate">${a.headerTitle}</div>
+                <div class="text-[11px] text-white/85 truncate">${a.headerSub}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/20 text-white border border-white/30 cursor-pointer">${t.langBtn}</button>
+              <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-white/20 text-white border border-white/30 flex items-center justify-center cursor-pointer" title="Theme">${isDark ? ICONS.sun(15) : ICONS.moon(15)}</button>
+              <button onclick="adminLogout()" class="w-8 h-8 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer" title="${a.logoutBtn}">${ICONS.logout(15)}</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === 'login') {
+        header.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="backToUser()" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              ${ICONS.arrowLeft(15)} ${a.backBtn}
+            </button>
+            <div class="text-[15px] font-extrabold">${a.loginHeaderTitle}</div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white/20 text-white border border-white/30 cursor-pointer">${t.langBtn}</button>
+              <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center cursor-pointer" title="Theme">${isDark ? ICONS.sun(15) : ICONS.moon(15)}</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === 'login') {
+        header.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="backToUser()" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              ${ICONS.arrowLeft(15)} ${lang === 'hi' ? 'वापस' : 'પાછા'}
+            </button>
+            <div class="text-[15px] font-extrabold">🔒 Admin Login</div>
+            <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center cursor-pointer" title="Theme">${isDark ? ICONS.sun(15) : ICONS.moon(15)}</button>
+          </div>
+        `;
+        return;
+      }
+
+      // USER HEADER
+      header.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-lg flex-shrink-0">🏗️</div>
+            <div class="min-w-0">
+              <h1 class="text-[16px] font-extrabold leading-tight truncate">${t.title}</h1>
+              <p class="text-[11px] text-white/90 truncate">${t.sub}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button onclick="toggleLang()" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-white text-blue-900 shadow-sm cursor-pointer">${t.langBtn}</button>
+            <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center cursor-pointer" title="Theme">${isDark ? ICONS.sun(15) : ICONS.moon(15)}</button>
+            <button onclick="openAdminGate()" class="w-8 h-8 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center shadow-sm cursor-pointer" title="Admin Login">
+              ${ICONS.lock(15)}
+            </button>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center gap-2 px-2.5 py-1.5 rounded-xl" style="background: var(--header-sub-bg);">
+          <span class="text-[11px] font-bold text-white/95 whitespace-nowrap inline-flex items-center gap-1">${ICONS.mapPin(13)}${t.cityLabel}</span>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scroll">
+            ${db.cities.map(c => `
+              <button onclick="setCity('${c.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition cursor-pointer ${
+                c.id === currentCity ? 'bg-white text-blue-900 shadow-sm' : 'bg-white/15 text-white hover:bg-white/25'
+              }">${c[lang]}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       RENDER BOTTOM NAV
+       ===================================================================== */
+    function renderNav() {
+      const nav = document.getElementById('bottomNav');
+      if (mode !== 'user') {
+        nav.style.display = 'none';
+        return;
+      }
+      nav.style.display = 'grid';
+      const t = UI[lang].nav;
+      const items = [
+        { id: 'schemes', icon: '📜', label: t.schemes },
+        { id: 'shelters', icon: '🏠', label: t.shelters },
+        { id: 'naka', icon: '📍', label: t.naka },
+        { id: 'rights', icon: '⚖️', label: t.rights },
+        { id: 'helpline', icon: '📞', label: t.helpline }
+      ];
+      nav.innerHTML = items.map(it => `
+        <button onclick="setTab('${it.id}')" class="nav-btn ${userTab === it.id ? 'active' : ''}">
+          <span class="text-[20px] leading-none">${it.icon}</span>
+          <span>${it.label}</span>
+        </button>
+      `).join('');
+    }
+
+    /* =====================================================================
+       RENDER MAIN VIEW
+       ===================================================================== */
+    function renderMain() {
+      const el = document.getElementById('mainContent');
+      el.scrollTop = 0;
+
+      if (mode === 'login') {
+        const a = ADMIN_I18N[lang];
+        el.innerHTML = `
+          <div class="flex-1 flex items-center justify-center py-4">
+            <form onsubmit="handleLogin(event)" class="t-card w-full space-y-4">
+              <div class="text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-2" style="background: var(--accent-blue-soft); color: var(--accent-blue);">
+                  ${ICONS.shield(32)}
+                </div>
+                <h2 class="text-[19px] font-extrabold t-primary">${a.loginTitle}</h2>
+                <p class="text-[12px] t-muted mt-0.5">${a.loginSub}</p>
+              </div>
+              <div>
+                <label class="block text-[12px] font-bold t-secondary mb-1">${a.loginIdLabel}</label>
+                <input id="loginId" type="text" class="t-input" placeholder="admin" required />
+              </div>
+              <div>
+                <label class="block text-[12px] font-bold t-secondary mb-1">${a.loginPassLabel}</label>
+                <input id="loginPass" type="password" class="t-input" placeholder="••••••••" required />
+              </div>
+              <div id="loginErr" class="hidden text-[12px] font-semibold p-2.5 rounded-xl" style="background: var(--accent-red-soft); color: var(--accent-red);"></div>
+              <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-white text-[14px] bg-blue-700 hover:bg-blue-800 shadow-md cursor-pointer flex items-center justify-center gap-2">
+                ${ICONS.login(17)} ${a.loginBtn}
+              </button>
+              <div class="t-surface-alt p-2.5 text-center text-[11.5px]">
+                <span class="font-bold t-primary">${a.demoCreds}</span><br/>
+                ID: <code class="font-bold" style="color: var(--accent-blue);">admin</code> &nbsp;|&nbsp;
+                Pass: <code class="font-bold" style="color: var(--accent-blue);">Admin@2026</code>
+              </div>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === 'admin') {
+        renderAdminView(el);
+        return;
+      }
+
+      renderUserView(el);
+    }
+
+    /* =====================================================================
+       USER VIEW
+       ===================================================================== */
+    function renderUserView(el) {
+      const t = UI[lang];
+
+      if (userTab === 'schemes') {
+        const list = db.schemes.filter(s => s.cat === schemeCat);
+        const catColor = { blue: 'var(--accent-blue)', purple: 'var(--accent-purple)', orange: 'var(--accent-orange)', green: 'var(--accent-green)' };
+        const catBg = { blue: 'var(--accent-blue-soft)', purple: 'var(--accent-purple-soft)', orange: 'var(--accent-orange-soft)', green: 'var(--accent-green-soft)' };
+
+        el.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            ${t.cats.map(c => {
+              const cnt = db.schemes.filter(s => s.cat === c.id).length;
+              const active = schemeCat === c.id;
+              return `
+                <button onclick="setSchemeCat('${c.id}')" class="t-card flex items-center gap-2.5 text-left transition cursor-pointer" style="${
+                  active ? `border: 2px solid ${catColor[c.color]}; background: ${catBg[c.color]};` : ''
+                }">
+                  <div class="icon-badge text-2xl" style="background: ${catBg[c.color]};">${c.icon}</div>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-extrabold leading-tight t-primary">${c.label}</div>
+                    <div class="text-[11px] font-bold mt-0.5" style="color: ${catColor[c.color]};">${cnt} ${lang === 'hi' ? 'योजनाएँ' : 'યોજનાઓ'}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-col gap-2.5 mt-1">
+            ${list.map((s, i) => `
+              <div class="t-card accordion-item" id="sc_${s.id}">
+                <button onclick="toggleAcc('sc_${s.id}')" class="w-full flex items-center gap-3 text-left cursor-pointer">
+                  <div class="icon-badge" style="background: var(--accent-blue-soft);">${s.icon || '📜'}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[10.5px] font-extrabold" style="color: var(--accent-blue);">#${i + 1}</div>
+                    <div class="text-[14px] font-bold leading-snug t-primary">${s[lang].n}</div>
+                  </div>
+                  <span class="chev t-muted flex items-center">${ICONS.chevronDown(16)}</span>
+                </button>
+                <div class="accordion-content space-y-2.5">
+                  <div class="p-2.5 rounded-xl" style="background: var(--accent-green-soft);">
+                    <div class="text-[11px] font-extrabold mb-0.5 flex items-center gap-1" style="color: var(--accent-green);">${ICONS.checkCircle(13)}${t.benefit}</div>
+                    <div class="text-[13px] font-medium t-primary leading-relaxed">${s[lang].b}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl" style="background: var(--accent-amber-soft);">
+                    <div class="text-[11px] font-extrabold mb-0.5 flex items-center gap-1" style="color: var(--accent-amber);">${ICONS.fileText(13)}${t.docs}</div>
+                    <div class="text-[12.5px] t-primary leading-relaxed">${s[lang].d}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      else if (userTab === 'shelters') {
+        const list = db.shelters.filter(s => s.city === currentCity);
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-[16px] font-extrabold t-primary">🏠 ${t.nav.shelters} — ${getCityName(currentCity)}</h2>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold" style="background: var(--accent-blue-soft); color: var(--accent-blue);">${list.length}</span>
+          </div>
+          ${list.length === 0 ? `<div class="t-card text-center text-[13px] t-muted">${lang === 'hi' ? 'इस शहर में कोई आश्रय गृह उपलब्ध नहीं है।' : 'આ શહેરમાં કોઈ શેલ્ટર હોમ નથી.'}</div>` : ''}
+          <div class="flex flex-col gap-2.5">
+            ${list.map((s, i) => {
+              const rawLink = (s.mapLink || '').trim();
+              const normalizedLink = rawLink ? (/^https?:\/\//i.test(rawLink) ? rawLink : 'https://' + rawLink) : '';
+              const mapUrl = normalizedLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[lang].n + ' ' + s[lang].a + ' ' + getCityName(s.city))}`;
+              return `
+                <div class="t-card flex flex-col gap-2.5">
+                  <div class="flex items-start gap-3">
+                    <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="shelter-map-thumb" title="${t.map}">
+                      ${ICONS.miniMapThumb('MAP')}
+                    </a>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[11px] font-bold" style="color: var(--accent-green);">#${i + 1}</div>
+                      <div class="text-[14px] font-extrabold leading-snug t-primary">${s[lang].n}</div>
+                      <div class="text-[12.5px] t-secondary mt-1 leading-relaxed">${s[lang].a}</div>
+                    </div>
+                  </div>
+                  <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl text-center text-[13px] font-extrabold flex items-center justify-center gap-2" style="background: var(--accent-blue-soft); color: var(--accent-blue);">
+                    ${ICONS.map(16)} ${t.map}
+                  </a>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      else if (userTab === 'naka') {
+        const all = db.nakas.filter(n => n.city === currentCity);
+        const q = nakaQuery.trim().toLowerCase();
+        const list = q ? all.filter(n => n[lang].n.toLowerCase().includes(q) || n[lang].a.toLowerCase().includes(q)) : all;
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-[16px] font-extrabold t-primary">📍 ${t.nav.naka} — ${getCityName(currentCity)}</h2>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold" style="background: var(--accent-orange-soft); color: var(--accent-orange);">${list.length}</span>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 t-muted pointer-events-none">${ICONS.search(16)}</span>
+            <input type="search" class="t-input pl-10" placeholder="${t.search}" value="${nakaQuery.replace(/"/g, '&quot;')}" oninput="nakaQuery=this.value; renderUserView(document.getElementById('mainContent'));" />
+          </div>
+          <div class="flex flex-col gap-2">
+            ${list.map((n, i) => `
+              <div class="t-card flex items-center gap-3">
+                <div class="icon-badge text-lg" style="background: var(--accent-orange-soft); color: var(--accent-orange);">
+                  ${ICONS.mapPin(20)}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13.5px] font-extrabold t-primary leading-snug">${i + 1}. ${n[lang].n}</div>
+                  <div class="text-[12px] t-muted mt-0.5">${n[lang].a}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      else if (userTab === 'rights') {
+        el.innerHTML = `
+          <h2 class="text-[16px] font-extrabold t-primary">⚖️ ${t.rightsTitle}</h2>
+          <div class="flex flex-col gap-2.5">
+            ${RIGHTS[lang].map((r, i) => `
+              <div class="t-card accordion-item" id="rt_${i}">
+                <button onclick="toggleAcc('rt_${i}')" class="w-full flex items-center gap-3 text-left cursor-pointer">
+                  <div class="icon-badge text-xl" style="background: var(--accent-purple-soft);">${r.icon}</div>
+                  <div class="flex-1 text-[13.5px] font-extrabold t-primary leading-snug">${r.t}</div>
+                  <span class="chev t-muted flex items-center">${ICONS.chevronDown(16)}</span>
+                </button>
+                <div class="accordion-content">
+                  <p class="text-[13px] t-secondary leading-relaxed whitespace-pre-line">${r.p}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      else if (userTab === 'helpline') {
+        el.innerHTML = `
+          <div class="rounded-2xl p-4 text-white shadow-lg" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <div class="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-wide text-emerald-100">
+              ${ICONS.headset(18)} ${t.helplineTitle}
+            </div>
+            <div class="text-[32px] font-extrabold tracking-wider mt-1.5">9484497733</div>
+            <a href="tel:9484497733" class="mt-3 w-full py-3 rounded-xl bg-white text-emerald-800 font-extrabold text-[15px] flex items-center justify-center gap-2 shadow-sm">
+              ${ICONS.phone(18)} ${t.callNow}
+            </a>
+          </div>
+
+          <div class="t-card">
+            <h3 class="text-[14px] font-extrabold t-primary mb-2.5">${t.services}</h3>
+            <ul class="space-y-2">
+              ${SERVICES[lang].map(s => `<li class="text-[12.5px] font-medium t-secondary leading-relaxed">${s}</li>`).join('')}
+            </ul>
+          </div>
+
+          <h3 class="text-[14px] font-extrabold t-primary">${t.emerg}</h3>
+          <div class="grid grid-cols-1 gap-2">
+            ${db.helplines.map(h => `
+              <a href="tel:${h.num}" class="t-card flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="icon-badge text-xl" style="background: var(--accent-red-soft);">${h.icon || '📞'}</div>
+                  <div class="min-w-0">
+                    <div class="text-[19px] font-extrabold leading-none" style="color: var(--accent-green);">${h.num}</div>
+                    <div class="text-[12px] font-medium t-secondary mt-1 leading-snug">${h[lang]}</div>
+                  </div>
+                </div>
+                <div class="w-11 h-11 rounded-full flex items-center justify-center text-white bg-emerald-600 shadow-sm flex-shrink-0">
+                  ${ICONS.phone(18)}
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       ADMIN PANEL WITH FULL CRUD (Cities, Schemes, Shelters, Nakas, Helplines)
+       ===================================================================== */
+    function renderAdminView(el) {
+      const a = ADMIN_I18N[lang];
+      const f = a.forms;
+      const tabs = [
+        { id: 'cities', label: a.tabs.cities, icon: '🏙️' },
+        { id: 'schemes', label: a.tabs.schemes, icon: '📜' },
+        { id: 'shelters', label: a.tabs.shelters, icon: '🏠' },
+        { id: 'nakas', label: a.tabs.nakas, icon: '📍' },
+        { id: 'helplines', label: a.tabs.helplines, icon: '📞' }
+      ];
+
+      let contentHtml = '';
+
+      if (adminTab === 'cities') {
+        contentHtml = `
+          <form onsubmit="addCity(event)" class="t-card space-y-2.5">
+            <div class="text-[13.5px] font-extrabold t-primary">${f.addCity}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cHi" class="t-input" placeholder="${f.cHiPh}" required />
+              <input id="cGu" class="t-input" placeholder="${f.cGuPh}" required />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 text-white font-bold text-xs cursor-pointer">${f.saveCity}</button>
+          </form>
+          <div class="space-y-2">
+            ${db.cities.map(c => `
+              <div class="t-card flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[14px] font-extrabold t-primary">${c[lang]}</div>
+                  <div class="text-[11px] t-muted">${lang === 'hi' ? c.gu : c.hi} · ID: ${c.id}</div>
+                </div>
+                <button onclick="deleteCity('${c.id}')" class="action-btn-del w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer" title="${a.deleteTitle}">
+                  ${ICONS.trash(16)}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      else if (adminTab === 'schemes') {
+        const editObj = editingItem?.type === 'scheme' ? db.schemes.find(x => x.id === editingItem.id) : null;
+        contentHtml = `
+          <form onsubmit="saveScheme(event)" class="t-card space-y-2">
+            <div class="text-[13.5px] font-extrabold t-primary">${editObj ? f.editScheme : f.addScheme}</div>
+            <select id="sCat" class="t-input">
+              <option value="male" ${editObj?.cat === 'male' ? 'selected' : ''}>${a.cats.male}</option>
+              <option value="female" ${editObj?.cat === 'female' ? 'selected' : ''}>${a.cats.female}</option>
+              <option value="kids" ${editObj?.cat === 'kids' ? 'selected' : ''}>${a.cats.kids}</option>
+              <option value="pwd" ${editObj?.cat === 'pwd' ? 'selected' : ''}>${a.cats.pwd}</option>
+            </select>
+            <input id="sHiN" class="t-input" placeholder="${f.sHiNPh}" value="${editObj ? editObj.hi.n : ''}" required />
+            <input id="sGuN" class="t-input" placeholder="${f.sGuNPh}" value="${editObj ? editObj.gu.n : ''}" required />
+            <input id="sHiB" class="t-input" placeholder="${f.sHiBPh}" value="${editObj ? editObj.hi.b : ''}" required />
+            <input id="sGuB" class="t-input" placeholder="${f.sGuBPh}" value="${editObj ? editObj.gu.b : ''}" required />
+            <input id="sHiD" class="t-input" placeholder="${f.sHiDPh}" value="${editObj ? editObj.hi.d : ''}" required />
+            <input id="sGuD" class="t-input" placeholder="${f.sGuDPh}" value="${editObj ? editObj.gu.d : ''}" required />
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-700 text-white font-bold text-xs cursor-pointer">${editObj ? f.updateBtn : f.saveScheme}</button>
+              ${editObj ? `<button type="button" onclick="editingItem=null; render();" class="px-3 rounded-xl t-surface-alt text-xs font-bold">${f.cancelBtn}</button>` : ''}
+            </div>
+          </form>
+          <div class="space-y-2">
+            ${db.schemes.map(s => `
+              <div class="t-card flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-bold" style="color: var(--accent-blue);">${a.cats[s.cat] || s.cat}</div>
+                  <div class="text-[13px] font-extrabold t-primary truncate">${s[lang].n}</div>
+                  <div class="text-[11.5px] t-muted truncate">${lang === 'hi' ? s.gu.n : s.hi.n}</div>
+                </div>
+                <div class="flex gap-1.5 flex-shrink-0">
+                  <button onclick="editingItem={type:'scheme',id:'${s.id}'}; render();" class="action-btn-edit w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.editTitle}">${ICONS.edit(15)}</button>
+                  <button onclick="deleteScheme('${s.id}')" class="action-btn-del w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.deleteTitle}">${ICONS.trash(15)}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      else if (adminTab === 'shelters') {
+        const editObj = editingItem?.type === 'shelter' ? db.shelters.find(x => x.id === editingItem.id) : null;
+        contentHtml = `
+          <form onsubmit="saveShelter(event)" class="t-card space-y-2">
+            <div class="text-[13.5px] font-extrabold t-primary">${editObj ? f.editShelter : f.addShelter}</div>
+            <select id="shCity" class="t-input">
+              ${db.cities.map(c => `<option value="${c.id}" ${editObj?.city === c.id ? 'selected' : ''}>${c[lang]}</option>`).join('')}
+            </select>
+            <input id="shHiN" class="t-input" placeholder="${f.shHiNPh}" value="${editObj ? editObj.hi.n : ''}" required />
+            <input id="shGuN" class="t-input" placeholder="${f.shGuNPh}" value="${editObj ? editObj.gu.n : ''}" required />
+            <input id="shHiA" class="t-input" placeholder="${f.shHiAPh}" value="${editObj ? editObj.hi.a : ''}" required />
+            <input id="shGuA" class="t-input" placeholder="${f.shGuAPh}" value="${editObj ? editObj.gu.a : ''}" required />
+            <input id="shMapLink" type="url" class="t-input" placeholder="${f.shMapLinkPh}" value="${editObj && editObj.mapLink ? editObj.mapLink.replace(/"/g, '&quot;') : ''}" />
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs cursor-pointer">${editObj ? f.updateBtn : f.saveShelter}</button>
+              ${editObj ? `<button type="button" onclick="editingItem=null; render();" class="px-3 rounded-xl t-surface-alt text-xs font-bold">${f.cancelBtn}</button>` : ''}
+            </div>
+          </form>
+          <div class="space-y-2">
+            ${db.shelters.map(s => {
+              const rawLink = (s.mapLink || '').trim();
+              const normalizedLink = rawLink ? (/^https?:\/\//i.test(rawLink) ? rawLink : 'https://' + rawLink) : '';
+              return `
+              <div class="t-card flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10.5px] font-bold" style="color: var(--accent-green);">${getCityName(s.city)}</span>
+                    ${normalizedLink ? `<a href="${normalizedLink}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" style="background: var(--accent-blue-soft); color: var(--accent-blue);">${f.shMapLinkBadge}</a>` : ''}
+                  </div>
+                  <div class="text-[13px] font-extrabold t-primary truncate">${s[lang].n}</div>
+                  <div class="text-[11px] t-muted truncate">${s[lang].a}</div>
+                </div>
+                <div class="flex gap-1.5 flex-shrink-0">
+                  <button onclick="editingItem={type:'shelter',id:'${s.id}'}; render();" class="action-btn-edit w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.editTitle}">${ICONS.edit(15)}</button>
+                  <button onclick="deleteShelter('${s.id}')" class="action-btn-del w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.deleteTitle}">${ICONS.trash(15)}</button>
+                </div>
+              </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      else if (adminTab === 'nakas') {
+        const editObj = editingItem?.type === 'naka' ? db.nakas.find(x => x.id === editingItem.id) : null;
+        contentHtml = `
+          <form onsubmit="saveNaka(event)" class="t-card space-y-2">
+            <div class="text-[13.5px] font-extrabold t-primary">${editObj ? f.editNaka : f.addNaka}</div>
+            <select id="nkCity" class="t-input">
+              ${db.cities.map(c => `<option value="${c.id}" ${editObj?.city === c.id ? 'selected' : ''}>${c[lang]}</option>`).join('')}
+            </select>
+            <input id="nkHiN" class="t-input" placeholder="${f.nkHiNPh}" value="${editObj ? editObj.hi.n : ''}" required />
+            <input id="nkGuN" class="t-input" placeholder="${f.nkGuNPh}" value="${editObj ? editObj.gu.n : ''}" required />
+            <input id="nkHiA" class="t-input" placeholder="${f.nkHiAPh}" value="${editObj ? editObj.hi.a : ''}" required />
+            <input id="nkGuA" class="t-input" placeholder="${f.nkGuAPh}" value="${editObj ? editObj.gu.a : ''}" required />
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-orange-600 text-white font-bold text-xs cursor-pointer">${editObj ? f.updateBtn : f.saveNaka}</button>
+              ${editObj ? `<button type="button" onclick="editingItem=null; render();" class="px-3 rounded-xl t-surface-alt text-xs font-bold">${f.cancelBtn}</button>` : ''}
+            </div>
+          </form>
+          <div class="space-y-2">
+            ${db.nakas.map(n => `
+              <div class="t-card flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-bold" style="color: var(--accent-orange);">${getCityName(n.city)}</div>
+                  <div class="text-[13px] font-extrabold t-primary truncate">${n[lang].n}</div>
+                  <div class="text-[11px] t-muted truncate">${n[lang].a}</div>
+                </div>
+                <div class="flex gap-1.5 flex-shrink-0">
+                  <button onclick="editingItem={type:'naka',id:'${n.id}'}; render();" class="action-btn-edit w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.editTitle}">${ICONS.edit(15)}</button>
+                  <button onclick="deleteNaka('${n.id}')" class="action-btn-del w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.deleteTitle}">${ICONS.trash(15)}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      else if (adminTab === 'helplines') {
+        const editObj = editingItem?.type === 'helpline' ? db.helplines.find(x => x.id === editingItem.id) : null;
+        contentHtml = `
+          <form onsubmit="saveHelpline(event)" class="t-card space-y-2">
+            <div class="text-[13.5px] font-extrabold t-primary">${editObj ? f.editHelpline : f.addHelpline}</div>
+            <input id="hlNum" class="t-input" placeholder="${f.hlNumPh}" value="${editObj ? editObj.num : ''}" required />
+            <input id="hlHi" class="t-input" placeholder="${f.hlHiPh}" value="${editObj ? editObj.hi : ''}" required />
+            <input id="hlGu" class="t-input" placeholder="${f.hlGuPh}" value="${editObj ? editObj.gu : ''}" required />
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs cursor-pointer">${editObj ? f.updateBtn : f.saveHelpline}</button>
+              ${editObj ? `<button type="button" onclick="editingItem=null; render();" class="px-3 rounded-xl t-surface-alt text-xs font-bold">${f.cancelBtn}</button>` : ''}
+            </div>
+          </form>
+          <div class="space-y-2">
+            ${db.helplines.map(h => `
+              <div class="t-card flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[15px] font-extrabold" style="color: var(--accent-green);">${h.num}</div>
+                  <div class="text-[12px] t-secondary truncate">${h[lang]}</div>
+                </div>
+                <div class="flex gap-1.5 flex-shrink-0">
+                  <button onclick="editingItem={type:'helpline',id:'${h.id}'}; render();" class="action-btn-edit w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.editTitle}">${ICONS.edit(15)}</button>
+                  <button onclick="deleteHelpline('${h.id}')" class="action-btn-del w-9 h-9 rounded-lg cursor-pointer flex items-center justify-center" title="${a.deleteTitle}">${ICONS.trash(15)}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-4 gap-2">
+          <div class="t-card text-center p-2"><div class="text-lg">🏙️</div><div class="text-[15px] font-extrabold t-primary">${db.cities.length}</div><div class="text-[9.5px] t-muted font-bold">${a.kpi.cities}</div></div>
+          <div class="t-card text-center p-2"><div class="text-lg">📜</div><div class="text-[15px] font-extrabold t-primary">${db.schemes.length}</div><div class="text-[9.5px] t-muted font-bold">${a.kpi.schemes}</div></div>
+          <div class="t-card text-center p-2"><div class="text-lg">🏠</div><div class="text-[15px] font-extrabold t-primary">${db.shelters.length}</div><div class="text-[9.5px] t-muted font-bold">${a.kpi.shelters}</div></div>
+          <div class="t-card text-center p-2"><div class="text-lg">📍</div><div class="text-[15px] font-extrabold t-primary">${db.nakas.length}</div><div class="text-[9.5px] t-muted font-bold">${a.kpi.nakas}</div></div>
+        </div>
+
+        <!-- Admin Tabs (Fixed: flex-wrap, visible, zero clipping) -->
+        <div class="admin-tabs-bar">
+          ${tabs.map(tb => `
+            <button onclick="adminTab='${tb.id}'; editingItem=null; render();" class="px-3 py-2 rounded-full text-[12px] font-extrabold whitespace-nowrap cursor-pointer ${
+              adminTab === tb.id ? 'bg-blue-700 text-white border border-blue-800 shadow-sm' : 'admin-tab-inactive'
+            }">${tb.icon} ${tb.label}</button>
+          `).join('')}
+        </div>
+
+        ${contentHtml}
+
+        <button onclick="resetAllData()" class="mt-2 w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer" style="background: var(--accent-amber-soft); color: var(--accent-amber);">
+          ${f.resetBtn}
+        </button>
+      `;
+    }
+
+    /* =====================================================================
+       ADMIN CRUD HANDLERS
+       ===================================================================== */
+    function addCity(e) {
+      e.preventDefault();
+      const hi = document.getElementById('cHi').value.trim();
+      const gu = document.getElementById('cGu').value.trim();
+      const id = hi.toLowerCase().replace(/[^a-z0-9]/g, '') || uid('city');
+      db.cities.push({ id, hi, gu });
+      saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteCity(id) {
+      if (db.cities.length <= 1) return showToast(lang === 'hi' ? 'कम से कम 1 शहर आवश्यक है' : 'ઓછામાં ઓછું 1 શહેર જરૂરી છે');
+      const item = db.cities.find(c => c.id === id);
+      openDeleteModal('city', id, item ? `${item.hi} / ${item.gu}` : id);
+    }
+
+    function saveScheme(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'scheme' ? editingItem.id : uid('sc'),
+        cat: document.getElementById('sCat').value,
+        icon: '📜',
+        hi: { n: document.getElementById('sHiN').value.trim(), b: document.getElementById('sHiB').value.trim(), d: document.getElementById('sHiD').value.trim() },
+        gu: { n: document.getElementById('sGuN').value.trim(), b: document.getElementById('sGuB').value.trim(), d: document.getElementById('sGuD').value.trim() }
+      };
+      if (editingItem?.type === 'scheme') {
+        const idx = db.schemes.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.schemes[idx] = { ...db.schemes[idx], ...obj };
+      } else {
+        db.schemes.unshift(obj);
+      }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteScheme(id) {
+      const item = db.schemes.find(x => x.id === id);
+      openDeleteModal('scheme', id, item ? item[lang].n : id);
+    }
+
+    function saveShelter(e) {
+      e.preventDefault();
+      const rawMapLink = document.getElementById('shMapLink').value.trim();
+      const normalizedMapLink = rawMapLink ? (/^https?:\/\//i.test(rawMapLink) ? rawMapLink : 'https://' + rawMapLink) : '';
+      const obj = {
+        id: editingItem?.type === 'shelter' ? editingItem.id : uid('sh'),
+        city: document.getElementById('shCity').value,
+        hi: { n: document.getElementById('shHiN').value.trim(), a: document.getElementById('shHiA').value.trim() },
+        gu: { n: document.getElementById('shGuN').value.trim(), a: document.getElementById('shGuA').value.trim() },
+        mapLink: normalizedMapLink
+      };
+      if (editingItem?.type === 'shelter') {
+        const idx = db.shelters.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.shelters[idx] = obj;
+      } else { db.shelters.unshift(obj); }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteShelter(id) {
+      const item = db.shelters.find(x => x.id === id);
+      openDeleteModal('shelter', id, item ? item[lang].n : id);
+    }
+
+    function saveNaka(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'naka' ? editingItem.id : uid('nk'),
+        city: document.getElementById('nkCity').value,
+        hi: { n: document.getElementById('nkHiN').value.trim(), a: document.getElementById('nkHiA').value.trim() },
+        gu: { n: document.getElementById('nkGuN').value.trim(), a: document.getElementById('nkGuA').value.trim() }
+      };
+      if (editingItem?.type === 'naka') {
+        const idx = db.nakas.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.nakas[idx] = obj;
+      } else { db.nakas.unshift(obj); }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteNaka(id) {
+      const item = db.nakas.find(x => x.id === id);
+      openDeleteModal('naka', id, item ? item[lang].n : id);
+    }
+
+    function saveHelpline(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'helpline' ? editingItem.id : uid('hl'),
+        num: document.getElementById('hlNum').value.trim(),
+        icon: '📞',
+        hi: document.getElementById('hlHi').value.trim(),
+        gu: document.getElementById('hlGu').value.trim()
+      };
+      if (editingItem?.type === 'helpline') {
+        const idx = db.helplines.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.helplines[idx] = obj;
+      } else { db.helplines.push(obj); }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteHelpline(id) {
+      const item = db.helplines.find(x => x.id === id);
+      openDeleteModal('helpline', id, item ? `${item.num} — ${item[lang]}` : id);
+    }
+
+    /* =====================================================================
+       ADMIN CRUD HANDLERS
+       ===================================================================== */
+    function addCity(e) {
+      e.preventDefault();
+      const hi = document.getElementById('cHi').value.trim();
+      const gu = document.getElementById('cGu').value.trim();
+      const id = hi.toLowerCase().replace(/[^a-z0-9]/g, '') || uid('city');
+      db.cities.push({ id, hi, gu });
+      saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteCity(id) {
+      if (db.cities.length <= 1) return showToast('At least 1 city required');
+      db.cities = db.cities.filter(c => c.id !== id);
+      saveDB(); render(); showToast(UI[lang].deletedToast);
+    }
+
+    function saveScheme(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'scheme' ? editingItem.id : uid('sc'),
+        cat: document.getElementById('sCat').value,
+        icon: '📜',
+        hi: { n: document.getElementById('sHiN').value.trim(), b: document.getElementById('sHiB').value.trim(), d: document.getElementById('sHiD').value.trim() },
+        gu: { n: document.getElementById('sGuN').value.trim(), b: document.getElementById('sGuB').value.trim(), d: document.getElementById('sGuD').value.trim() }
+      };
+      if (editingItem?.type === 'scheme') {
+        const idx = db.schemes.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.schemes[idx] = { ...db.schemes[idx], ...obj };
+      } else {
+        db.schemes.unshift(obj);
+      }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteScheme(id) { db.schemes = db.schemes.filter(x => x.id !== id); saveDB(); render(); showToast(UI[lang].deletedToast); }
+
+    function saveShelter(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'shelter' ? editingItem.id : uid('sh'),
+        city: document.getElementById('shCity').value,
+        hi: { n: document.getElementById('shHiN').value.trim(), a: document.getElementById('shHiA').value.trim() },
+        gu: { n: document.getElementById('shGuN').value.trim(), a: document.getElementById('shGuA').value.trim() }
+      };
+      if (editingItem?.type === 'shelter') {
+        const idx = db.shelters.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.shelters[idx] = obj;
+      } else { db.shelters.unshift(obj); }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteShelter(id) { db.shelters = db.shelters.filter(x => x.id !== id); saveDB(); render(); showToast(UI[lang].deletedToast); }
+
+    function saveNaka(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'naka' ? editingItem.id : uid('nk'),
+        city: document.getElementById('nkCity').value,
+        hi: { n: document.getElementById('nkHiN').value.trim(), a: document.getElementById('nkHiA').value.trim() },
+        gu: { n: document.getElementById('nkGuN').value.trim(), a: document.getElementById('nkGuA').value.trim() }
+      };
+      if (editingItem?.type === 'naka') {
+        const idx = db.nakas.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.nakas[idx] = obj;
+      } else { db.nakas.unshift(obj); }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteNaka(id) { db.nakas = db.nakas.filter(x => x.id !== id); saveDB(); render(); showToast(UI[lang].deletedToast); }
+
+    function saveHelpline(e) {
+      e.preventDefault();
+      const obj = {
+        id: editingItem?.type === 'helpline' ? editingItem.id : uid('hl'),
+        num: document.getElementById('hlNum').value.trim(),
+        icon: '📞',
+        hi: document.getElementById('hlHi').value.trim(),
+        gu: document.getElementById('hlGu').value.trim()
+      };
+      if (editingItem?.type === 'helpline') {
+        const idx = db.helplines.findIndex(x => x.id === editingItem.id);
+        if (idx > -1) db.helplines[idx] = obj;
+      } else { db.helplines.push(obj); }
+      editingItem = null; saveDB(); render(); showToast(UI[lang].savedToast);
+    }
+    function deleteHelpline(id) { db.helplines = db.helplines.filter(x => x.id !== id); saveDB(); render(); showToast(UI[lang].deletedToast); }
+
+    /* =====================================================================
+       USER ACTIONS
+       ===================================================================== */
+    function setTab(t) { userTab = t; render(); }
+    function setCity(c) { currentCity = c; render(); }
+    function setSchemeCat(cat) { schemeCat = cat; renderMain(); }
+    function toggleAcc(id) { const el = document.getElementById(id); if (el) el.classList.toggle('open'); }
+
+    function render() {
+      renderHeader();
+      renderMain();
+      renderNav();
+    }
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>
